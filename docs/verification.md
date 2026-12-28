@@ -53,7 +53,9 @@ The Android app imported an EC2 profile, registered a WireGuard handshake, and r
 
 The macOS application launched on Apple Silicon and its bundled helper imported the original COLT VPN `.colt` profile. The native Windows ARM64 application opened in a local Windows 11 preinstallation environment and accepted the same file through its profile picker. Windows x64 and ARM64 executables and a universal macOS application were built. Android retained the same profile bytes in its private storage.
 
-These were local profile import checks. The clients stayed disconnected throughout the checks. The profile parser was also tested against executable WireGuard hooks and profiles that omit one of the default routes.
+The shared profile stayed disconnected during import testing. In a separate test on an isolated local Windows 11 ARM64 virtual machine, COLT started the signed WireGuard engine with a loopback-only test profile. Windows installed `0.0.0.0/0` and `::/0` on the tunnel interface and removed both routes when COLT disconnected.
+
+The profile parser was also tested against executable WireGuard hooks and profiles that omit one of the default routes.
 
 ## Android on a physical phone
 
