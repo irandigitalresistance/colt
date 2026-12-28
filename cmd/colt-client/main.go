@@ -9,13 +9,13 @@ import (
 	"syscall"
 	"time"
 
-	"colt/internal/command"
-	"colt/internal/disk"
-	"colt/internal/evidence"
-	"colt/internal/experiment"
-	"colt/internal/profile"
-	"colt/internal/transfer"
-	"colt/methods"
+	"github.com/irandigitalresistance/colt/internal/command"
+	"github.com/irandigitalresistance/colt/internal/disk"
+	"github.com/irandigitalresistance/colt/internal/evidence"
+	"github.com/irandigitalresistance/colt/internal/experiment"
+	"github.com/irandigitalresistance/colt/internal/profile"
+	"github.com/irandigitalresistance/colt/internal/transfer"
+	"github.com/irandigitalresistance/colt/methods"
 )
 
 const usage = "colt-client <check|run|report|matrix|catalog|version> [options]"
@@ -60,7 +60,7 @@ func client(ctx context.Context, action string, args []string) error {
 	if action == "run" {
 		id = flags.String("id", "transfer", "stable transfer label")
 		direction = flags.String("direction", "download", "upload or download")
-		condition = flags.String("condition", "baseline", "recorded lab condition")
+		condition = flags.String("condition", "baseline", "recorded experiment condition")
 		paths = flags.String("paths", "", "ordered subset of standard fixture paths")
 		size = flags.Int64("bytes", 1<<20, "synthetic file length")
 		timeout = flags.Duration("request-timeout", 0, "override the per-request deadline")
@@ -111,7 +111,7 @@ func report(args []string) error {
 	name := flags.String("experiment", "demo", "local experiment label to read")
 	dest := flags.String("output", "", "write the shareable diagnostic JSON")
 	planFile := flags.String("plan", "", "optional planned trial manifest")
-	windowFile := flags.String("restoration", "", "optional local simulator restoration window")
+	windowFile := flags.String("restoration", "", "optional measured restoration window")
 	var paths command.StringList
 	flags.Var(&paths, "log", "private event journal path, repeat for each log")
 	if err := command.Parse(flags, args); err != nil {
@@ -150,8 +150,8 @@ func report(args []string) error {
 func matrix(args []string) error {
 	flags := command.Flags("colt-client matrix")
 	name := flags.String("experiment", "matrix", "experiment label")
-	conditions := flags.String("conditions", "path-loss", "comma-separated lab conditions")
-	clients := flags.String("clients", "", "comma-separated client labels, default all nine")
+	conditions := flags.String("conditions", "path-loss", "comma-separated experiment conditions")
+	clients := flags.String("clients", "", "comma-separated client labels, default client-1")
 	trials := flags.Int("trials", 5, "repetitions per client and case")
 	dest := flags.String("output", "", "write the trial plan JSON")
 	if err := command.Parse(flags, args); err != nil {
@@ -159,7 +159,7 @@ func matrix(args []string) error {
 	}
 	list := command.CSV(*clients)
 	if len(list) == 0 {
-		list = command.DefaultClients()
+		list = []string{command.DefaultClient}
 	}
 	p, err := experiment.Build(*name, list, command.CSV(*conditions), *trials)
 	if err != nil {

@@ -25,6 +25,10 @@ A single-client matrix ran both directions and both orders of the HTTPS paths ac
 
 All four packet loss trials completed. Four recovery intervals exceeded two seconds under the tested loss settings. The longest was **3,425 ms**. Some restart trials could verify delivery but could not compare timing across receiver clock segments.
 
+## Standalone build and demo
+
+A clean source snapshot that excluded the optional simulator integration passed the Go tests, packaging and CLI smoke tests on Debian Bookworm and Ubuntu 24.04. The independent Compose demo verified a 2 MiB download and a 1 MiB upload. The upload completed on its second attempt after the HTTP/1.1 fixture was made unavailable.
+
 ## Larger files and packaging
 
 A separate isolated loopback test restarted the receiver just after 60 MB of a **100 MB file** had been verified. In both directions the transfer resumed, reached exactly 100,000,000 bytes and passed the file check.

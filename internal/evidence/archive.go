@@ -13,7 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"colt/internal/disk"
+	"github.com/irandigitalresistance/colt/internal/disk"
 )
 
 var ErrArchiveFull = errors.New("archive budget would be exceeded")

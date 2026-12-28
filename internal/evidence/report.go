@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strconv"
 
-	"colt/internal/disk"
-	"colt/internal/experiment"
-	"colt/methods"
+	"github.com/irandigitalresistance/colt/internal/disk"
+	"github.com/irandigitalresistance/colt/internal/experiment"
+	"github.com/irandigitalresistance/colt/methods"
 )
 
 const TargetMillis = 2000

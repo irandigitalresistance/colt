@@ -11,11 +11,11 @@ import (
 	"syscall"
 	"time"
 
-	"colt/internal/command"
-	"colt/internal/evidence"
-	"colt/internal/profile"
-	"colt/internal/transfer"
-	"colt/methods"
+	"github.com/irandigitalresistance/colt/internal/command"
+	"github.com/irandigitalresistance/colt/internal/evidence"
+	"github.com/irandigitalresistance/colt/internal/profile"
+	"github.com/irandigitalresistance/colt/internal/transfer"
+	"github.com/irandigitalresistance/colt/methods"
 )
 
 const usage = "colt-server <init|profiles|serve|fault|archive|archives|verify-archive|version> [options]"
@@ -51,8 +51,8 @@ func service(ctx context.Context, action string, args []string) error {
 	root := flags.String("state", ".colt-server", "private server state directory")
 	switch action {
 	case "init":
-		address := flags.String("address", "127.0.0.1", "literal private IPv4 lab server address")
-		dns := flags.String("dns", "", "optional IPv4 simulator DNS fixture")
+		address := flags.String("address", "127.0.0.1", "loopback or private IPv4 server address")
+		dns := flags.String("dns", "", "optional loopback or private IPv4 DNS fixture")
 		h1 := flags.Uint("h1-port", 18443, "HTTP/1.1 fixture port")
 		h2 := flags.Uint("h2-port", 18444, "HTTP/2 fixture port")
 		timeout := flags.Duration("request-timeout", 500*time.Millisecond, "default client request deadline")
@@ -90,7 +90,7 @@ func service(ctx context.Context, action string, args []string) error {
 			names = append(names, "client-"+strconv.Itoa(i))
 		}
 		if len(names) == 0 {
-			names = command.DefaultClients()
+			names = []string{command.DefaultClient}
 		}
 		if err := profile.Issue(*root, *out, names); err != nil {
 			return err

@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"colt/internal/disk"
-	"colt/internal/profile"
+	"github.com/irandigitalresistance/colt/internal/disk"
+	"github.com/irandigitalresistance/colt/internal/profile"
 )
 
 type Event struct {

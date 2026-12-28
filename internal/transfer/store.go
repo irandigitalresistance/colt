@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"colt/internal/disk"
+	"github.com/irandigitalresistance/colt/internal/disk"
 )
 
 var (

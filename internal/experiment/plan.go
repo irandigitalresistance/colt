@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"colt/internal/disk"
-	"colt/methods"
+	"github.com/irandigitalresistance/colt/internal/disk"
+	"github.com/irandigitalresistance/colt/methods"
 )
 
 const MaxTrials = 200000
@@ -57,7 +57,6 @@ func Build(name string, clients, conditions []string, repetitions int) (Plan, er
 								ID: fmt.Sprintf("trial-%06d", len(p.Trials)+1), Client: client,
 								Direction: direction, Condition: condition, Primary: path.ID, Alternate: alternate.ID,
 							}
-							t.Provider, t.Location = BuiltInLocation(client)
 							p.Trials = append(p.Trials, t)
 						}
 					}
@@ -77,15 +76,4 @@ func distinct[T comparable](values []T, valid func(T) bool) error {
 		seen[value] = true
 	}
 	return nil
-}
-
-func BuiltInLocation(client string) (string, string) {
-	for slot, provider := range map[string]string{"a": "mci", "b": "irancell", "c": "shatel"} {
-		for _, location := range []string{"north", "central", "south"} {
-			if client == "client-"+slot+"-"+location {
-				return provider, location
-			}
-		}
-	}
-	return "", ""
 }

@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+colt_root=$(pwd)
+colt_image=golang:1.26-bookworm@sha256:d82c8c8dab5c865232fec0667bc1d1e7796800739ec1cac0c9ba88dd744adeb0
+colt_host=$(uname -sm)
+case "$colt_host" in
+    "Darwin arm64") colt_host_target=darwin/arm64 ;;
+    "Darwin x86_64") colt_host_target=darwin/amd64 ;;
+    "Linux aarch64") colt_host_target=linux/arm64 ;;
+    "Linux x86_64") colt_host_target=linux/amd64 ;;
+    *) echo "Unsupported local architecture" >&2; exit 1 ;;
+esac
+mkdir -p "$colt_root/.work/gocache" "$colt_root/build"
+docker run --rm --network none --user "$(id -u):$(id -g)" -e GOCACHE=/cache \
+    -v "$colt_root:/src" -v "$colt_root/.work/gocache:/cache" -w /src "$colt_image" \
+    sh -ec '
+        go vet ./...
+        go test ./...
+        for target in linux/arm64 linux/amd64 "$@"; do
+            mkdir -p "build/$target"
+            goos=$(printf "%s" "$target" | cut -d / -f 1)
+            goarch=$(printf "%s" "$target" | cut -d / -f 2)
+            for app in colt-client colt-server; do
+                CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" \
+                    go build -trimpath -buildvcs=false -ldflags="-s -w" -o "build/$target/$app" "./cmd/$app"
+            done
+        done' colt-build "$colt_host_target"

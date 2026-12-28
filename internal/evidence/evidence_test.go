@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"colt/internal/experiment"
+	"github.com/irandigitalresistance/colt/internal/experiment"
 )
 
 func TestTimingBoundaryAndClockContinuity(t *testing.T) {

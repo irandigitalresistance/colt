@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"colt/internal/profile"
+	"github.com/irandigitalresistance/colt/internal/profile"
 )
 
 func TestVerifiedOffsetSurvivesWriterReplacement(t *testing.T) {

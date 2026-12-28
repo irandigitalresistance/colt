@@ -1,0 +1,57 @@
+name: colt
+services:
+  server:
+    image: colt:local
+    build: .
+    command: ["serve", "--state", "/state"]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    networks:
+      fixture:
+        ipv4_address: ${COLT_DEMO_ADDRESS:-10.253.241.10}
+    volumes:
+      - server-state:/state
+      - demo-profile:/profiles
+
+  client:
+    image: colt:local
+    entrypoint: ["/usr/local/bin/colt-client"]
+    command:
+      - run
+      - --profile
+      - /profiles/client-1.colt
+      - --state
+      - /state
+      - --experiment
+      - container-demo
+      - --id
+      - download-1
+      - --direction
+      - download
+      - --bytes
+      - "2097152"
+      - --deadline
+      - 30s
+    depends_on:
+      - server
+    profiles: ["demo"]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    networks: ["fixture"]
+    volumes:
+      - client-state:/state
+      - demo-profile:/profiles:ro
+
+networks:
+  fixture:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${COLT_DEMO_SUBNET:-10.253.241.0/28}
+
+volumes:
+  server-state:
+  client-state:
+  demo-profile:

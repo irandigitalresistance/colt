@@ -20,8 +20,8 @@ import (
 	"runtime"
 	"time"
 
-	"colt/internal/disk"
-	"colt/methods"
+	"github.com/irandigitalresistance/colt/internal/disk"
+	"github.com/irandigitalresistance/colt/methods"
 )
 
 const Version = 1

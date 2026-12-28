@@ -1,0 +1,15 @@
+FROM golang:1.26-bookworm@sha256:d82c8c8dab5c865232fec0667bc1d1e7796800739ec1cac0c9ba88dd744adeb0 AS build
+WORKDIR /src
+COPY go.mod ./
+COPY cmd ./cmd
+COPY internal ./internal
+COPY methods ./methods
+RUN CGO_ENABLED=0 go build -trimpath -buildvcs=false -o /out/colt-server ./cmd/colt-server && \
+    CGO_ENABLED=0 go build -trimpath -buildvcs=false -o /out/colt-client ./cmd/colt-client
+
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
+RUN install -d -o 65532 -g 65532 -m 0700 /state /profiles
+COPY --from=build /out/colt-server /out/colt-client /usr/local/bin/
+USER 65532:65532
+ENTRYPOINT ["/usr/local/bin/colt-server"]
+CMD ["--help"]

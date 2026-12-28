@@ -7,8 +7,8 @@ import (
 	"errors"
 	"math/rand/v2"
 
-	"colt/internal/disk"
-	"colt/methods"
+	"github.com/irandigitalresistance/colt/internal/disk"
+	"github.com/irandigitalresistance/colt/methods"
 )
 
 const (

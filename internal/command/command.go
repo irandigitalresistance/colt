@@ -8,10 +8,13 @@ import (
 	"os"
 	"strings"
 
-	"colt/internal/disk"
+	"github.com/irandigitalresistance/colt/internal/disk"
 )
 
-const Version = "0.1.0"
+const (
+	Version       = "0.1.0"
+	DefaultClient = "client-1"
+)
 
 func Flags(name string) *flag.FlagSet { return flag.NewFlagSet(name, flag.ContinueOnError) }
 
@@ -39,16 +42,6 @@ func CSV(value string) []string {
 		return nil
 	}
 	return strings.Split(value, ",")
-}
-
-func DefaultClients() []string {
-	names := make([]string, 0, 9)
-	for _, provider := range []string{"a", "b", "c"} {
-		for _, region := range []string{"north", "central", "south"} {
-			names = append(names, "client-"+provider+"-"+region)
-		}
-	}
-	return names
 }
 
 type StringList []string

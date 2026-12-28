@@ -1,4 +1,26 @@
-# COLT experiments
+# Optional simulator playground
+
+COLT runs on its own. Use the simulator when you want routed outages, named network topologies, traffic shaping or packet captures. [Standalone setup](../README.md) · [Iran Censorship Simulator](https://github.com/irandigitalresistance/iran-censorship-simulator)
+
+## Set up the playground
+
+The runner needs Docker with Compose, Python 3.9 or later and a simulator checkout. Place the simulator in a sibling folder named `filtering` or supply its location with `--simulator`. Build COLT, preview the topology and run the acceptance suite.
+
+~~~sh
+./scripts/build.sh
+python3 lab/colt_lab.py preview
+python3 lab/colt_lab.py verify --build-simulator
+~~~
+
+The runner uses a separate Compose project and a private work directory. Its dashboard is published on loopback. Use `--keep` to inspect the project after the run. To use a local simulator image, set `--image` and omit `--build-simulator`.
+
+The default topology has 18 containers and a budget of 1 GiB RAM and two CPU cores. The preview shows the allocation, estimated storage and available measurements. Successful cases write reports under `.work/lab/cases/` and indexed archives under `.work/lab/archive/`. The runner verifies the archive before releasing the corresponding completed recording.
+
+~~~sh
+python3 lab/colt_lab.py stop
+~~~
+
+Use the same `--project` and `--work` values if you started a custom instance.
 
 ## What each case measures
 
@@ -21,7 +43,7 @@ Each path is checked before a new transfer. The DNS check looks up a fixed lab n
 
 ## Run a matrix
 
-Preview the logical trial count without starting an experiment. Two paths, two possible orders, both transfer directions, nine clients and five repetitions give 180 transfer trials for one condition.
+Preview the logical trial count without starting an experiment. The standalone planner uses one default client. The simulator runner supplies its roster, so the default nine clients give 180 transfer trials per condition across two path orders, two transfer directions and five repetitions.
 
 ~~~sh
 colt-client matrix --experiment conditions --conditions path-loss,shutdown --trials 5
@@ -65,7 +87,7 @@ The catalog comes from pinned snapshots of the sibling repositories. Regenerate 
 ## Verify the programs
 
 ~~~sh
-./lab/build.sh
+./scripts/build.sh
 ./tests/smoke-linux.sh
 python3 lab/colt_lab.py verify --build-simulator
 ~~~

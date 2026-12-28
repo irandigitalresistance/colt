@@ -9,7 +9,7 @@ func TestFiveRepeatTwoDirectionMatrix(t *testing.T) {
 	}
 	names := make(map[string]bool)
 	for _, row := range p.Trials {
-		if names[row.ID] || row.Primary == row.Alternate || row.Provider == "" || row.Location == "" {
+		if names[row.ID] || row.Primary == row.Alternate || row.Provider != "" || row.Location != "" {
 			t.Fatalf("invalid trial: %+v", row)
 		}
 		names[row.ID] = true

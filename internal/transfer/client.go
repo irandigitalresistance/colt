@@ -15,10 +15,10 @@ import (
 	"strconv"
 	"time"
 
-	"colt/internal/disk"
-	"colt/internal/evidence"
-	"colt/internal/profile"
-	"colt/methods"
+	"github.com/irandigitalresistance/colt/internal/disk"
+	"github.com/irandigitalresistance/colt/internal/evidence"
+	"github.com/irandigitalresistance/colt/internal/profile"
+	"github.com/irandigitalresistance/colt/methods"
 )
 
 type Client struct {
