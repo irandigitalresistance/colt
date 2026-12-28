@@ -242,7 +242,7 @@ class Simulator:
             return
         self.exec(SERVER, "sh", "-ec",
                   'echo "$$" > /colt-state/server.pid; exec env GOMAXPROCS=1 GOMEMLIMIT=12MiB '
-                  '/opt/colt/colt-server serve --state /colt-state >> /colt-state/startup.log 2>&1', detach=True)
+                  '/opt/colt/colt-server serve --state /colt-state > /colt-state/startup.log 2>&1', detach=True)
 
     def signal(self, name, pid_file, signal="KILL"):
         if pid_file not in {"server.pid", "client.pid"} or signal not in {"KILL", "TERM"}:

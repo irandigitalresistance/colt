@@ -117,6 +117,20 @@ type TrialEvents struct {
 }
 
 func BuildReport(id string, logs []string, planned *experiment.Plan, restoration *Restoration) (Report, error) {
+	return buildReport(id, logs, planned, restoration, nil)
+}
+
+// BuildClientReport limits a mobile export to one profile and transfer plus its path checks.
+func BuildClientReport(id, client, transfer, log string) (Report, error) {
+	if !disk.ValidLabel(client) || (transfer != "" && !disk.ValidLabel(transfer)) {
+		return Report{}, errors.New("choose a valid client and transfer")
+	}
+	return buildReport(id, []string{log}, nil, nil, func(e Event) bool {
+		return e.Client == client && (e.Transfer == transfer || e.Transfer == "probe")
+	})
+}
+
+func buildReport(id string, logs []string, planned *experiment.Plan, restoration *Restoration, include func(Event) bool) (Report, error) {
 	if !disk.ValidLabel(id) || (planned == nil && len(logs) == 0) || (planned != nil && planned.Experiment != id) {
 		return Report{}, errors.New("choose an experiment and matching event logs or trial plan")
 	}
@@ -134,7 +148,7 @@ func BuildReport(id string, logs []string, planned *experiment.Plan, restoration
 		}
 	}
 	err := readEvents(logs, func(e Event) error {
-		if e.Experiment != id {
+		if e.Experiment != id || (include != nil && !include(e)) {
 			return nil
 		}
 		if err := validateEvent(e); err != nil {

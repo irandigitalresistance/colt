@@ -18,7 +18,7 @@ import (
 	"github.com/irandigitalresistance/colt/methods"
 )
 
-const usage = "colt-client <check|run|report|matrix|catalog|version> [options]"
+const usage = "colt-client <check|run|logs|report|matrix|catalog|version> [options]"
 
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -36,6 +36,8 @@ func run(ctx context.Context, args []string) error {
 		return client(ctx, args[0], args[1:])
 	case "report":
 		return report(args[1:])
+	case "logs":
+		return command.Logs("colt-client", ".colt-client", args[1:])
 	case "matrix":
 		return matrix(args[1:])
 	case "catalog":
@@ -54,6 +56,7 @@ func client(ctx context.Context, action string, args []string) error {
 	state := flags.String("state", ".colt-client", "private client state directory")
 	name := flags.String("experiment", "demo", "experiment label")
 	dest := flags.String("output", "", "write result JSON to a file")
+	logMax := flags.Int64("log-max-mb", 0, "retained event limit in decimal MB (default 50)")
 	var id, direction, condition, paths *string
 	var size *int64
 	var timeout, retry, pace, deadline *time.Duration
@@ -78,7 +81,11 @@ func client(ctx context.Context, action string, args []string) error {
 	if err != nil {
 		return err
 	}
-	c, err := transfer.NewClient(p, *state)
+	logBytes, err := evidence.LogBytes(*logMax)
+	if err != nil {
+		return err
+	}
+	c, err := transfer.NewClientWithSettings(p, *state, transfer.ClientSettings{LogMaxBytes: logBytes})
 	if err != nil {
 		return err
 	}
@@ -113,7 +120,7 @@ func report(args []string) error {
 	planFile := flags.String("plan", "", "optional planned trial manifest")
 	windowFile := flags.String("restoration", "", "optional measured restoration window")
 	var paths command.StringList
-	flags.Var(&paths, "log", "private event journal path, repeat for each log")
+	flags.Var(&paths, "log", "event directory or exported journal, repeat for each source")
 	if err := command.Parse(flags, args); err != nil {
 		return err
 	}

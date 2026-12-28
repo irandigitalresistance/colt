@@ -69,7 +69,7 @@ The default simulator topology supplies nine active client containers. Use `--cl
 
 Read `diagnostic.json` for the summary, groups, transfer timelines and separate probes. Each clock segment shows time relative to its first observation. Client and server log arrival order does not establish subsecond timing. One verified file can have several attempts, a late recovery or an inconclusive timing result.
 
-The private archive contains the full simulator recording, original JSON event journals, the trial plan, the resource samples and the diagnostic report. The verification command checks every archive entry against the saved digest.
+The private archive contains the full simulator recording, separate experiment exports from the retained client and server journals, the trial plan, the resource samples and the diagnostic report. The verification command checks every archive entry against the saved digest.
 
 ~~~sh
 colt-server archives --directory .work/lab/archive

@@ -127,7 +127,7 @@ func TestHTTPSChecksAndBothTransferDirections(t *testing.T) {
 	case <-ctx.Done():
 		t.Fatal("server did not start")
 	}
-	c, err := NewClient(p, t.TempDir())
+	c, err := NewClientWithSettings(p, t.TempDir(), ClientSettings{Platform: "android"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -147,5 +147,26 @@ func TestHTTPSChecksAndBothTransferDirections(t *testing.T) {
 		if err != nil || result.Digest != expected || result.Attempts != 2 || !result.Completed {
 			t.Fatalf("%s: %v %v", direction, result, err)
 		}
+	}
+
+	cutoff := time.Now().Add(3 * time.Second)
+	for {
+		stats, err := ReadServerStats(state)
+		if err != nil || len(stats.Methods) != 2 {
+			t.Fatalf("invalid server stats: %+v %v", stats, err)
+		}
+		h1, h2 := stats.Methods[0], stats.Methods[1]
+		if h1.Unavailable > 0 && h2.CompletedUploads == 1 && h2.CompletedDownloads == 1 {
+			if h1.ObservedProtocols["HTTP/1.1"] == 0 || h2.ObservedProtocols["HTTP/2.0"] == 0 ||
+				h2.ClientKinds["android"] == 0 || h2.UploadBytes != 3*ChunkSize+1 ||
+				h2.DownloadBytes != 3*ChunkSize+1 || h2.Retries != 2 || stats.Log.LimitBytes != 50_000_000 {
+				t.Fatalf("incorrect live metrics: %+v", stats)
+			}
+			break
+		}
+		if time.Now().After(cutoff) {
+			t.Fatalf("live metrics were not updated: %+v", stats)
+		}
+		time.Sleep(25 * time.Millisecond)
 	}
 }

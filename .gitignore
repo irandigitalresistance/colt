@@ -8,3 +8,13 @@ __pycache__/
 *.key
 *.pem
 /.colt-*/
+
+# Local Android build outputs and credentials.
+/client/android/.gradle/
+/client/android/.kotlin/
+/client/android/**/build/
+/client/android/app/libs/
+/client/android/local.properties
+*.apk
+*.jks
+*.keystore

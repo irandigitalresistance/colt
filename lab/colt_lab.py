@@ -137,32 +137,37 @@ def start_process(lab, case, trial, folder):
         stdout.close()
 
 
-def log_path(lab, experiment, client=None):
-    state = lab.server if client is None else lab.work / "clients" / client
-    return state / "events" / (experiment + ".jsonl")
+def log_state(lab, client=None):
+    return lab.server if client is None else lab.work / "clients" / client
 
 
-def read_events(path):
-    if not path.is_file():
-        return []
+def read_events(state, experiment):
+    folder = state / "events"
+    files = [folder / (experiment + ".jsonl"), *sorted(folder.glob(".segment-*.jsonl"))]
+    marker = f'"experiment":"{experiment}"'
     entries = []
-    with path.open() as stream:
-        for line in stream:
-            try:
-                entries.append(json.loads(line))
-            except json.JSONDecodeError:
-                if line.endswith("\n"):
-                    raise
+    for path in files:
+        try:
+            with path.open() as stream:
+                for line in stream:
+                    if marker in line:
+                        try:
+                            entries.append(json.loads(line))
+                        except json.JSONDecodeError:
+                            if line.endswith("\n"):
+                                raise
+        except FileNotFoundError:
+            # The server can remove an old segment between glob and open.
+            continue
     return entries
-
 
 def progress(lab, name, trials):
     keys = {(t["client"], t["id"]) for t in trials}
     base = {key: 0 for key in keys}
-    server = read_events(log_path(lab, name))
+    server = read_events(log_state(lab), name)
     for trial in trials:
         client, transfer = trial["client"], trial["id"]
-        events = server if trial["direction"] == "upload" else read_events(log_path(lab, name, client))
+        events = server if trial["direction"] == "upload" else read_events(log_state(lab, client), name)
         increments = [e["verified_bytes"] for e in events
                       if e["kind"] == "confirmed" and e["client"] == client and e["transfer"] == transfer]
         base[(client, transfer)] = max(increments, default=0)
@@ -170,10 +175,10 @@ def progress(lab, name, trials):
 
 
 def assets(lab, case, trials, folder, archive_inputs):
-    logs = {"server": log_path(lab, case)}
+    logs = {"server": log_state(lab)}
     for trial in trials:
         client = trial["client"]
-        logs[client] = log_path(lab, case, client)
+        logs[client] = log_state(lab, client)
     report = folder / "diagnostic.json"
     trial_path = folder / "trials.json"
     cmd = [str(lab.host_client), "report", "--experiment", case, "--output", str(report), "--plan", str(trial_path)]
@@ -181,8 +186,11 @@ def assets(lab, case, trials, folder, archive_inputs):
     if window.is_file():
         cmd.extend(("--restoration", str(window)))
         archive_inputs["restoration.json"] = window
-    for label, path in logs.items():
-        if path.is_file():
+    for label, state in logs.items():
+        if (state / "events").is_dir():
+            path = folder / f"{label}-events.jsonl"
+            subprocess.run([str(lab.host_client), "logs", "--state", str(state), "--experiment", case,
+                            "--output", str(path)], check=True, timeout=30)
             cmd.extend(("--log", str(path)))
             archive_inputs[f"logs/{label}.jsonl"] = path
     subprocess.run(cmd, check=True, timeout=30)
@@ -217,8 +225,8 @@ def overlap(lab, name, trials):
     starts, ends, series = [], [], []
     for trial in trials:
         client, transfer = trial["client"], trial["id"]
-        path = log_path(lab, name, client if trial["direction"] == "download" else None)
-        checkpoints = [e["wall_ms"] for e in read_events(path)
+        state = log_state(lab, client if trial["direction"] == "download" else None)
+        checkpoints = [e["wall_ms"] for e in read_events(state, name)
                        if e["client"] == client and e["transfer"] == transfer and e["kind"] == "confirmed"]
         if not checkpoints:
             return 0

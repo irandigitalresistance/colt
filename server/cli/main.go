@@ -18,7 +18,7 @@ import (
 	"github.com/irandigitalresistance/colt/methods"
 )
 
-const usage = "colt-server <init|profiles|serve|fault|archive|archives|verify-archive|version> [options]"
+const usage = "colt-server <init|profiles|serve|vpn|stats|logs|fault|archive|archives|verify-archive|version> [options]"
 
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -34,6 +34,12 @@ func run(ctx context.Context, args []string) error {
 	switch args[0] {
 	case "init", "profiles", "serve", "fault":
 		return service(ctx, args[0], args[1:])
+	case "vpn":
+		return vpnCommand(ctx, args[1:])
+	case "stats":
+		return stats(ctx, args[1:])
+	case "logs":
+		return command.Logs("colt-server", ".colt-server", args[1:])
 	case "archive":
 		return archive(args[1:])
 	case "archives", "verify-archive":
@@ -106,10 +112,15 @@ func service(ctx context.Context, action string, args []string) error {
 		}
 		return transfer.SetFault(*root, transfer.Fault{Path: *method, Client: *scope, Mode: *mode, DelayMS: delay.Milliseconds()})
 	default:
+		logMax := flags.Int64("log-max-mb", 0, "retained event limit in decimal MB (default 50)")
 		if err := command.Parse(flags, args); err != nil {
 			return err
 		}
-		return transfer.Serve(ctx, *root, func() { fmt.Println("COLT lab server ready") })
+		logBytes, err := evidence.LogBytes(*logMax)
+		if err != nil {
+			return err
+		}
+		return transfer.ServeWithLogLimit(ctx, *root, logBytes, func() { fmt.Println("COLT lab server ready") })
 	}
 }
 

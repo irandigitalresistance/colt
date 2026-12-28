@@ -1,0 +1,22 @@
+name: colt-vpn
+services:
+  gateway:
+    image: colt:vpn
+    build:
+      context: .
+      target: vpn
+    command: ["vpn", "serve", "--state", "/state"]
+    read_only: true
+    cap_drop: ["ALL"]
+    cap_add: ["NET_ADMIN"]
+    security_opt: ["no-new-privileges:true"]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+      net.ipv6.conf.all.forwarding: "1"
+    ports:
+      - "${COLT_VPN_BIND_IP:-127.0.0.1}:${COLT_VPN_PORT:-51820}:51820/udp"
+    volumes:
+      - vpn-state:/state
+
+volumes:
+  vpn-state:

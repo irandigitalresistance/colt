@@ -1,8 +1,12 @@
 *
 !Dockerfile
 !go.mod
-!cmd/
-!cmd/**
+!client/
+!client/cli/
+!client/cli/**
+!server/
+!server/cli/
+!server/cli/**
 !internal/
 !internal/**
 !methods/

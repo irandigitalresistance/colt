@@ -92,6 +92,37 @@ func TestReportRetainsRetriesAndExcludesPrivateFields(t *testing.T) {
 	}
 }
 
+func TestClientReportLimitsExportToSelectedTransferAndProfile(t *testing.T) {
+	root := t.TempDir()
+	journal, err := NewJournal(root, "client", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := []Event{
+		{Client: "current", Transfer: "selected", Kind: "finished", Verified: 100},
+		{Client: "current", Transfer: "previous", Kind: "finished", Verified: 200},
+		{Client: "current", Transfer: "probe", Kind: "probe"},
+		{Client: "different", Transfer: "selected", Kind: "finished", Verified: 300},
+		{Client: "different", Transfer: "probe", Kind: "probe"},
+	}
+	for _, row := range rows {
+		row.Experiment = "android"
+		row.Condition = "baseline"
+		row.Method = "https-h1"
+		row.Category = "ok"
+		if err := journal.Emit(row); err != nil {
+			t.Fatal(err)
+		}
+	}
+	report, err := BuildClientReport("android", "current", "selected", filepath.Join(root, "events"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(report.Transfers) != 1 || report.Transfers[0].Verified != 100 || len(report.Checks) != 1 {
+		t.Fatalf("report covered the wrong transfers or path checks: %+v", report)
+	}
+}
+
 func TestArchiveVerificationAndBudget(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "recording.json")
 	data := []byte("distinct synthetic recording")

@@ -21,8 +21,8 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -e GOCACHE=/cache \
             mkdir -p "build/$target"
             goos=$(printf "%s" "$target" | cut -d / -f 1)
             goarch=$(printf "%s" "$target" | cut -d / -f 2)
-            for app in colt-client colt-server; do
+            for role in client server; do
                 CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" \
-                    go build -trimpath -buildvcs=false -ldflags="-s -w" -o "build/$target/$app" "./cmd/$app"
+                    go build -trimpath -buildvcs=false -ldflags="-s -w" -o "build/$target/colt-$role" "./$role/cli"
             done
         done' colt-build "$colt_host_target"

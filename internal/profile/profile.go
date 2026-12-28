@@ -2,6 +2,7 @@
 package profile
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/subtle"
@@ -122,6 +123,22 @@ func LoadClient(path string) (Client, error) {
 	if err := disk.ReadJSON(path, &c); err != nil {
 		return c, fmt.Errorf("invalid COLT profile: %w", err)
 	}
+	return validatedClient(c)
+}
+
+// ParseClient validates a profile before an application saves a private copy.
+func ParseClient(data []byte) (Client, error) {
+	var c Client
+	if len(data) > 1<<20 {
+		return c, errors.New("expected a profile up to 1 MiB")
+	}
+	if err := disk.Decode(bytes.NewReader(data), &c); err != nil {
+		return c, errors.New("invalid COLT profile format")
+	}
+	return validatedClient(c)
+}
+
+func validatedClient(c Client) (Client, error) {
 	if c.Version != Version || !disk.ValidLabel(c.ClientID) || !validToken(c.Token) {
 		return c, errors.New("invalid COLT profile version or identity")
 	}

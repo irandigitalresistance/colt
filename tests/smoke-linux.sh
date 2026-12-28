@@ -32,9 +32,10 @@ for colt_image in debian:bookworm-slim ubuntu:24.04; do
             /colt/colt-client run --profile profiles/b.colt --state b --experiment smoke \
                 --id download --direction download --bytes 300002 --deadline 10s --output download.json
             /colt/colt-client report --experiment smoke --output report.json \
-                --log server/events/smoke.jsonl --log a/events/smoke.jsonl --log b/events/smoke.jsonl
+                --log server/events --log a/events --log b/events
+            /colt/colt-server logs --state server --experiment smoke --output server-events.jsonl
             /colt/colt-server archive --directory archive --experiment smoke --quota-mib 8 \
-                --file report.json=report.json --file logs/server.jsonl=server/events/smoke.jsonl
+                --file report.json=report.json --file logs/server.jsonl=server-events.jsonl
             /colt/colt-server verify-archive --file archive/smoke.zip >/dev/null
             test "$(wc -c < server/files/a/smoke/upload/fixture.bin)" -eq 300001
             test "$(wc -c < b/files/b/smoke/download/fixture.bin)" -eq 300002

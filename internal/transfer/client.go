@@ -25,12 +25,19 @@ type Client struct {
 	profile profile.Client
 	paths   map[string]*labPath
 	root    string
+	logSize int64
+}
+
+type ClientSettings struct {
+	LogMaxBytes int64
+	Platform    string
 }
 
 type labPath struct {
 	url, protocol string
 	client        *http.Client
 	identity      profile.Client
+	platform      string
 }
 
 type Options struct {
@@ -45,6 +52,7 @@ type Result struct {
 	Verified  int64  `json:"verified"`
 	Digest    string `json:"digest"`
 	Attempts  int    `json:"attempts"`
+	Method    string `json:"method,omitempty"`
 	Completed bool   `json:"completed"`
 }
 
@@ -63,6 +71,20 @@ type pathError struct {
 func (e pathError) Error() string { return e.category }
 
 func NewClient(p profile.Client, root string) (*Client, error) {
+	return NewClientWithSettings(p, root, ClientSettings{})
+}
+
+func NewClientWithSettings(p profile.Client, root string, settings ClientSettings) (*Client, error) {
+	platform := settings.Platform
+	if platform == "" {
+		platform = "cli"
+	}
+	if platform != "cli" && platform != "android" {
+		return nil, errors.New("unknown COLT client platform")
+	}
+	if settings.LogMaxBytes < 0 {
+		return nil, errors.New("invalid event retention limit")
+	}
 	roots, err := p.Roots()
 	if err != nil {
 		return nil, err
@@ -91,13 +113,13 @@ func NewClient(p profile.Client, root string) (*Client, error) {
 			MaxConnsPerHost:     2, MaxIdleConnsPerHost: 1, DisableCompression: true,
 		}
 		paths[e.Method] = &labPath{
-			url: "https://" + address, protocol: method.Protocol, identity: p,
+			url: "https://" + address, protocol: method.Protocol, identity: p, platform: platform,
 			client: &http.Client{Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error {
 				return http.ErrUseLastResponse
 			}},
 		}
 	}
-	return &Client{p, paths, root}, nil
+	return &Client{profile: p, paths: paths, root: root, logSize: settings.LogMaxBytes}, nil
 }
 
 func (c *Client) Close() {
@@ -115,6 +137,7 @@ func (p *labPath) request(ctx context.Context, timeout time.Duration, method, ro
 		return nil, err
 	}
 	req.Header.Set("X-Colt-Client", p.identity.ClientID)
+	req.Header.Set("X-Colt-Client-Kind", p.platform)
 	req.Header.Set("Authorization", "Bearer "+p.identity.Token)
 	req.Header.Set("X-Colt-Attempt", strconv.Itoa(attempt))
 	res, err := p.client.Do(req)
@@ -217,7 +240,7 @@ func (c *Client) Check(ctx context.Context, experiment string) ([]CheckResult, e
 	if !disk.ValidLabel(experiment) {
 		return nil, errors.New("choose a valid experiment label")
 	}
-	j, err := evidence.NewJournal(c.root, "client")
+	j, err := evidence.NewJournal(c.root, "client", c.logSize)
 	if err != nil {
 		return nil, err
 	}
@@ -363,7 +386,7 @@ func (c *Client) openSession(path string, spec Spec, options Options) (*runner, 
 	case record.Spec != spec || !slices.Equal(record.Paths, options.Paths):
 		return nil, ErrConflict
 	}
-	journal, err := evidence.NewJournal(c.root, "client")
+	journal, err := evidence.NewJournal(c.root, "client", c.logSize)
 	if err != nil {
 		return nil, err
 	}
@@ -380,7 +403,35 @@ func (c *Client) openSession(path string, spec Spec, options Options) (*runner, 
 
 func (r *runner) result() Result {
 	m := r.record
-	return Result{m.Spec, m.Verified, m.Digest, m.Attempt, m.Completed}
+	return resultOf(m)
+}
+
+func resultOf(s session) Result {
+	return Result{
+		Spec: s.Spec, Verified: s.Verified, Digest: s.Digest,
+		Attempts: s.Attempt, Method: s.Method, Completed: s.Completed,
+	}
+}
+
+// Progress returns the last saved checkpoint for a client transfer.
+func (c *Client) Progress(experiment, id string) (Result, error) {
+	if !disk.ValidLabel(experiment) || !disk.ValidLabel(id) {
+		return Result{}, errors.New("choose valid experiment and transfer labels")
+	}
+	var saved session
+	path := filepath.Join(c.root, "sessions", c.profile.ClientID, experiment, id, "session.json")
+	if err := disk.ReadJSON(path, &saved); err != nil {
+		return Result{}, err
+	}
+	if saved.Spec.Direction == "download" {
+		store := NewStore(filepath.Join(c.root, "files"))
+		if record, err := store.Read(c.profile.ClientID, experiment, id); err == nil {
+			saved.Verified = record.Verified
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return Result{}, err
+		}
+	}
+	return resultOf(saved), nil
 }
 
 func (r *runner) run(ctx context.Context) error {

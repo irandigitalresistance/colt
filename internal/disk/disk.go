@@ -55,6 +55,13 @@ func SyncDir(path string) error {
 }
 
 func AtomicWrite(path string, data []byte) error {
+	return AtomicFile(path, func(w io.Writer) error {
+		_, err := w.Write(data)
+		return err
+	})
+}
+
+func AtomicFile(path string, write func(io.Writer) error) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
@@ -64,7 +71,7 @@ func AtomicWrite(path string, data []byte) error {
 		return err
 	}
 	defer os.Remove(tmp.Name())
-	if _, err := tmp.Write(data); err != nil {
+	if err := write(tmp); err != nil {
 		tmp.Close()
 		return err
 	}
@@ -94,6 +101,18 @@ func WriteJSON(path string, value any) error {
 
 // Lock prevents two local CLI processes from modifying the same state.
 func Lock(path string) (func(), error) {
+	return flock(path, syscall.LOCK_EX|syscall.LOCK_NB)
+}
+
+// WaitLock coordinates short operations on shared state across processes.
+func WaitLock(path string, shared bool) (func(), error) {
+	if shared {
+		return flock(path, syscall.LOCK_SH)
+	}
+	return flock(path, syscall.LOCK_EX)
+}
+
+func flock(path string, mode int) (func(), error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return nil, err
 	}
@@ -101,9 +120,15 @@ func Lock(path string) (func(), error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
-		f.Close()
-		return nil, fmt.Errorf("state is already in use: %w", err)
+	for {
+		err := syscall.Flock(int(f.Fd()), mode)
+		if errors.Is(err, syscall.EINTR) {
+			continue
+		}
+		if err != nil {
+			f.Close()
+			return nil, fmt.Errorf("cannot lock state: %w", err)
+		}
+		return func() { f.Close() }, nil
 	}
-	return func() { f.Close() }, nil
 }

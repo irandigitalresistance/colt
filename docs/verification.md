@@ -29,6 +29,44 @@ All four packet loss trials completed. Four recovery intervals exceeded two seco
 
 A clean source snapshot that excluded the optional simulator integration passed the Go tests, packaging and CLI smoke tests on Debian Bookworm and Ubuntu 24.04. The independent Compose demo verified a 2 MiB download and a 1 MiB upload. The upload completed on its second attempt after the HTTP/1.1 fixture was made unavailable.
 
+## Device-wide Android VPN
+
+The Android debug app connected over Wi-Fi to the standalone COLT gateway running in its own local Docker network. Android installed both default routes on COLT's VPN interface. The server recorded a WireGuard handshake and the test peer's byte counters. This gateway used IPv4 egress.
+
+YouTube opened in the foreground on the connected phone, loaded the selected NASA clip, and recorded a playback position of 56.192 seconds. During a separate 20-second observation window from launch, Android's YouTube app counters increased and the COLT gateway sent 2,697,632 WireGuard bytes to the phone. The same peer received 896 WireGuard bytes during a five-second idle sample before launch. The following gateway totals cover all forwarded device traffic during the observation window. [YouTube test clip](https://www.youtube.com/watch?v=xSdHina-fTk)
+
+| Server counter | Packets | Bytes |
+| --- | ---: | ---: |
+| Forwarded download, all transports | 2,335 | 2,610,214 |
+| Forwarded download, UDP/443 | 2,219 | 2,601,476 |
+| Forwarded download, TCP/443 | 90 | 5,104 |
+
+The outer transport was WireGuard over UDP. The forwarded counters classify inner traffic by the transport and port visible at the gateway.
+
+## Amazon Linux EC2 gateway
+
+The standalone Docker Engine launcher ran on an existing x86-64 Amazon Linux 2023 EC2 instance. The container used the host's WireGuard kernel module, a dedicated Docker network, a private state volume, and an IPv4 listener on UDP 51820. The IPv4-only configuration started successfully with IPv6 disabled on the gateway interfaces.
+
+The Android app imported an EC2 profile, registered a WireGuard handshake, and routed a live HTTPS address check through the gateway. Chrome displayed the same public IPv4 address that EC2 reported for the instance. The gateway recorded 144,228 received and 251,212 sent tunnel bytes, including 233,713 downstream bytes forwarded over IPv4. The test stopped the phone's VPN connection after verification.
+
+## Shared desktop VPN profiles
+
+The macOS application launched on Apple Silicon and its bundled helper imported the original COLT VPN `.colt` profile. The native Windows ARM64 application opened in a local Windows 11 preinstallation environment and accepted the same file through its profile picker. Windows x64 and ARM64 executables and a universal macOS application were built. Android retained the same profile bytes in its private storage.
+
+These were local profile import checks. The clients stayed disconnected throughout the checks. The profile parser was also tested against executable WireGuard hooks and profiles that omit one of the default routes.
+
+## Android on a physical phone
+
+The debug APK ran on an arm64 Android 15 phone connected by USB to a standalone loopback COLT server. The app imported a profile through Android's file picker and reported successful checks over HTTP/1.1 and HTTP/2.
+
+- An 8 MiB download completed and passed verification over HTTP/1.1.
+- A 32 MiB upload began over HTTP/1.1. The server made that listener unavailable after 1 MiB. The same upload finished and verified over HTTP/2 on its second attempt. The server measured 66 ms between the last confirmed chunk on HTTP/1.1 and the first confirmed chunk on HTTP/2.
+- A second 32 MiB download had verified 1,245,184 bytes when the app process was stopped. Reopening the app resumed the transfer automatically. The local file matched the saved SHA-256 digest.
+- The server's live counters recorded the protocol, Android client category, retry and byte counts. The phone exported a report containing the selected transfer and its profile's path checks.
+- The Android setting changed the journal cap from 50 MB to 1 MB. The new value survived an app update. During a 128 MiB upload with a manual pause and resume, the app evicted its oldest log segments. The largest sampled journal size was 993,759 bytes.
+
+These results cover transfers within COLT through USB forwarding.
+
 ## Larger files and packaging
 
 A separate isolated loopback test restarted the receiver just after 60 MB of a **100 MB file** had been verified. In both directions the transfer resumed, reached exactly 100,000,000 bytes and passed the file check.
