@@ -1,0 +1,169 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"colt/internal/command"
+	"colt/internal/disk"
+	"colt/internal/evidence"
+	"colt/internal/experiment"
+	"colt/internal/profile"
+	"colt/internal/transfer"
+	"colt/methods"
+)
+
+const usage = "colt-client <check|run|report|matrix|catalog|version> [options]"
+
+func main() {
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	command.MainError(run(ctx, os.Args[1:]))
+}
+
+func run(ctx context.Context, args []string) error {
+	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
+		fmt.Println(usage)
+		return nil
+	}
+	switch args[0] {
+	case "check", "run":
+		return client(ctx, args[0], args[1:])
+	case "report":
+		return report(args[1:])
+	case "matrix":
+		return matrix(args[1:])
+	case "catalog":
+		return methods.PrintCatalog(os.Stdout)
+	case "version", "--version":
+		fmt.Println("colt-client", command.Version)
+		return nil
+	default:
+		return errors.New(usage)
+	}
+}
+
+func client(ctx context.Context, action string, args []string) error {
+	flags := command.Flags("colt-client " + action)
+	file := flags.String("profile", "", "private .colt configuration")
+	state := flags.String("state", ".colt-client", "private client state directory")
+	name := flags.String("experiment", "demo", "experiment label")
+	dest := flags.String("output", "", "write result JSON to a file")
+	var id, direction, condition, paths *string
+	var size *int64
+	var timeout, retry, pace, deadline *time.Duration
+	if action == "run" {
+		id = flags.String("id", "transfer", "stable transfer label")
+		direction = flags.String("direction", "download", "upload or download")
+		condition = flags.String("condition", "baseline", "recorded lab condition")
+		paths = flags.String("paths", "", "ordered subset of standard fixture paths")
+		size = flags.Int64("bytes", 1<<20, "synthetic file length")
+		timeout = flags.Duration("request-timeout", 0, "override the per-request deadline")
+		retry = flags.Duration("retry", 0, "pause after all selected paths fail")
+		pace = flags.Duration("pace", 0, "pause between fixture chunks for experiments")
+		deadline = flags.Duration("deadline", 0, "end this invocation after this interval, preserving state")
+	}
+	if err := command.Parse(flags, args); err != nil {
+		return err
+	}
+	if *file == "" {
+		return errors.New("pass a private .colt file with --profile")
+	}
+	p, err := profile.LoadClient(*file)
+	if err != nil {
+		return err
+	}
+	c, err := transfer.NewClient(p, *state)
+	if err != nil {
+		return err
+	}
+	defer c.Close()
+	if action == "check" {
+		result, err := c.Check(ctx, *name)
+		if err != nil {
+			return err
+		}
+		return command.Output(*dest, result)
+	}
+	if *deadline < 0 {
+		return errors.New("deadline cannot be negative")
+	}
+	if *deadline > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, *deadline)
+		defer cancel()
+	}
+	result, err := c.Run(ctx, transfer.Spec{Experiment: *name, ID: *id, Direction: *direction, Condition: *condition, Size: *size},
+		transfer.Options{Paths: command.CSV(*paths), RequestLimit: *timeout, Retry: *retry, Pace: *pace})
+	if err != nil {
+		return err
+	}
+	return command.Output(*dest, result)
+}
+
+func report(args []string) error {
+	flags := command.Flags("colt-client report")
+	name := flags.String("experiment", "demo", "local experiment label to read")
+	dest := flags.String("output", "", "write the shareable diagnostic JSON")
+	planFile := flags.String("plan", "", "optional planned trial manifest")
+	windowFile := flags.String("restoration", "", "optional local simulator restoration window")
+	var paths command.StringList
+	flags.Var(&paths, "log", "private event journal path, repeat for each log")
+	if err := command.Parse(flags, args); err != nil {
+		return err
+	}
+	var plan *experiment.Plan
+	if *planFile != "" {
+		f, err := os.Open(*planFile)
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		info, err := f.Stat()
+		if err != nil || !info.Mode().IsRegular() || info.Size() > 64<<20 {
+			return errors.New("expected a regular trial plan under 64 MiB")
+		}
+		plan = new(experiment.Plan)
+		if err := disk.Decode(f, plan); err != nil {
+			return err
+		}
+	}
+	var restoration *evidence.Restoration
+	if *windowFile != "" {
+		restoration = new(evidence.Restoration)
+		if err := disk.ReadJSON(*windowFile, restoration); err != nil {
+			return err
+		}
+	}
+	result, err := evidence.BuildReport(*name, paths, plan, restoration)
+	if err != nil {
+		return err
+	}
+	return command.Output(*dest, result)
+}
+
+func matrix(args []string) error {
+	flags := command.Flags("colt-client matrix")
+	name := flags.String("experiment", "matrix", "experiment label")
+	conditions := flags.String("conditions", "path-loss", "comma-separated lab conditions")
+	clients := flags.String("clients", "", "comma-separated client labels, default all nine")
+	trials := flags.Int("trials", 5, "repetitions per client and case")
+	dest := flags.String("output", "", "write the trial plan JSON")
+	if err := command.Parse(flags, args); err != nil {
+		return err
+	}
+	list := command.CSV(*clients)
+	if len(list) == 0 {
+		list = command.DefaultClients()
+	}
+	p, err := experiment.Build(*name, list, command.CSV(*conditions), *trials)
+	if err != nil {
+		return err
+	}
+	return command.Output(*dest, p)
+}

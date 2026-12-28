@@ -1,0 +1,1071 @@
+{
+  "library_revision": "de053868f1725902d1ab34fd3d6c1fffec22dda3",
+  "simulator_revision": "8cfb38822825ffcf979fd7267a6c8c1cea6795aa",
+  "library": [
+    {
+      "name": "Xray-core",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Xray-core/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/XTLS/Xray-core"
+    },
+    {
+      "name": "V2Ray Core",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/V2Ray%20Core/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/v2fly/v2ray-core"
+    },
+    {
+      "name": "sing-box",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/sing-box/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/SagerNet/sing-box"
+    },
+    {
+      "name": "Shadowsocks C",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Shadowsocks%20C/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/shadowsocks/shadowsocks-c"
+    },
+    {
+      "name": "Shadowsocks Go",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Shadowsocks%20Go/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/shadowsocks/shadowsocks-go"
+    },
+    {
+      "name": "Shadowsocks Rust",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Shadowsocks%20Rust/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/shadowsocks/shadowsocks-rust"
+    },
+    {
+      "name": "Outline Tunnel Server",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Outline%20Tunnel%20Server/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/OutlineFoundation/tunnel-server"
+    },
+    {
+      "name": "Outline Server",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Outline%20Server/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/OutlineFoundation/outline-server"
+    },
+    {
+      "name": "Trojan",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Trojan/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/trojan-gfw/trojan"
+    },
+    {
+      "name": "Trojan-Go",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Trojan-Go/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/p4gefau1t/trojan-go"
+    },
+    {
+      "name": "Hysteria",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Hysteria/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/HyNetworks/hysteria"
+    },
+    {
+      "name": "TUIC",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/TUIC/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/tuic-protocol/tuic"
+    },
+    {
+      "name": "NaïveProxy",
+      "family": "Proxies",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Na%C3%AFveProxy/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/klzgrad/naiveproxy"
+    },
+    {
+      "name": "Tor",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Tor/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://gitlab.torproject.org/tpo/core/tor"
+    },
+    {
+      "name": "Tor Browser",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Tor%20Browser/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://gitlab.torproject.org/tpo/applications/tor-browser"
+    },
+    {
+      "name": "Orbot for Android",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Orbot%20for%20Android/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/guardianproject/orbot-android"
+    },
+    {
+      "name": "Rdsys",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Rdsys/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://gitlab.torproject.org/tpo/anti-censorship/rdsys"
+    },
+    {
+      "name": "Lyrebird",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Lyrebird/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird"
+    },
+    {
+      "name": "Snowflake",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Snowflake/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake"
+    },
+    {
+      "name": "WebTunnel",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/WebTunnel/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/webtunnel"
+    },
+    {
+      "name": "Psiphon Tunnel Core",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Psiphon%20Tunnel%20Core/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/Psiphon-Labs/psiphon-tunnel-core"
+    },
+    {
+      "name": "Psiphon Conduit",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Psiphon%20Conduit/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/Psiphon-Inc/conduit"
+    },
+    {
+      "name": "Lantern Headless Client",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Lantern%20Headless%20Client/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/getlantern/lantern-headless-client"
+    },
+    {
+      "name": "I2P",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/I2P/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/i2p/i2p.i2p"
+    },
+    {
+      "name": "Conjure",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Conjure/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/refraction-networking/conjure"
+    },
+    {
+      "name": "wireguard-go",
+      "family": "VPNs and remote access",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/wireguard-go/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://git.zx2c4.com/wireguard-go"
+    },
+    {
+      "name": "AmneziaWG Go",
+      "family": "VPNs and remote access",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/AmneziaWG%20Go/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/amnezia-vpn/amneziawg-go"
+    },
+    {
+      "name": "OpenVPN",
+      "family": "VPNs and remote access",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/OpenVPN/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/OpenVPN/openvpn"
+    },
+    {
+      "name": "OpenVPN 3 Core",
+      "family": "VPNs and remote access",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/OpenVPN%203%20Core/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/OpenVPN/openvpn3"
+    },
+    {
+      "name": "OpenConnect",
+      "family": "VPNs and remote access",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/OpenConnect/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://gitlab.com/openconnect/openconnect"
+    },
+    {
+      "name": "ocserv",
+      "family": "VPNs and remote access",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/ocserv/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://gitlab.com/openconnect/ocserv"
+    },
+    {
+      "name": "strongSwan",
+      "family": "VPNs and remote access",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/strongSwan/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/strongswan/strongswan"
+    },
+    {
+      "name": "SoftEther VPN",
+      "family": "VPNs and remote access",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/SoftEther%20VPN/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/SoftEtherVPN/SoftEtherVPN"
+    },
+    {
+      "name": "Windscribe Desktop",
+      "family": "VPNs and remote access",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Windscribe%20Desktop/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/Windscribe/Desktop-App"
+    },
+    {
+      "name": "Portable OpenSSH",
+      "family": "VPNs and remote access",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Portable%20OpenSSH/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/openssh/openssh-portable"
+    },
+    {
+      "name": "Briar",
+      "family": "Messaging",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Briar/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://code.briarproject.org/briar/briar"
+    },
+    {
+      "name": "Signal TLS Proxy",
+      "family": "Messaging",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Signal%20TLS%20Proxy/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/signalapp/Signal-TLS-Proxy"
+    },
+    {
+      "name": "Telegram MTProxy",
+      "family": "Messaging",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Telegram%20MTProxy/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/TelegramMessenger/MTProxy"
+    },
+    {
+      "name": "Ceno Browser for Android",
+      "family": "Shared and offline content",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Ceno%20Browser%20for%20Android/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://gitlab.com/ceno-app/ceno-android"
+    },
+    {
+      "name": "Ouinet",
+      "family": "Shared and offline content",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Ouinet/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://gitlab.com/equalitie/ouinet"
+    },
+    {
+      "name": "Kubo",
+      "family": "Shared and offline content",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Kubo/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/ipfs/kubo"
+    },
+    {
+      "name": "qBittorrent",
+      "family": "Shared and offline content",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/qBittorrent/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/qbittorrent/qBittorrent"
+    },
+    {
+      "name": "rsync",
+      "family": "Shared and offline content",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/rsync/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/RsyncProject/rsync"
+    },
+    {
+      "name": "libkiwix",
+      "family": "Shared and offline content",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/libkiwix/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/kiwix/libkiwix"
+    },
+    {
+      "name": "Unbound",
+      "family": "Domain names",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Unbound/README.md",
+      "status": "local-substitute",
+      "note": "The simulator DNS fixture supports a local lookup check. Unbound itself is untested.",
+      "upstream": "https://github.com/NLnetLabs/unbound"
+    },
+    {
+      "name": "CoreDNS",
+      "family": "Domain names",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/CoreDNS/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/coredns/coredns"
+    },
+    {
+      "name": "AdGuard DNSProxy",
+      "family": "Domain names",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/AdGuard%20DNSProxy/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/AdguardTeam/dnsproxy"
+    },
+    {
+      "name": "Stubby",
+      "family": "Domain names",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Stubby/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/getdnsapi/stubby"
+    },
+    {
+      "name": "dnscrypt-proxy",
+      "family": "Domain names",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/dnscrypt-proxy/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/DNSCrypt/dnscrypt-proxy"
+    },
+    {
+      "name": "doh-server",
+      "family": "Domain names",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/doh-server/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/DNSCrypt/doh-server"
+    },
+    {
+      "name": "odoh-go",
+      "family": "Domain names",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/odoh-go/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/cloudflare/odoh-go"
+    },
+    {
+      "name": "NGINX",
+      "family": "Web connections",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/NGINX/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/nginx/nginx"
+    },
+    {
+      "name": "aioquic",
+      "family": "Web connections",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/aioquic/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/aiortc/aioquic"
+    },
+    {
+      "name": "quiche",
+      "family": "Web connections",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/quiche/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/cloudflare/quiche"
+    },
+    {
+      "name": "quic-go",
+      "family": "Web connections",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/quic-go/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/quic-go/quic-go"
+    },
+    {
+      "name": "masque-go",
+      "family": "Web connections",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/masque-go/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/quic-go/masque-go"
+    },
+    {
+      "name": "connect-ip-go",
+      "family": "Web connections",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/connect-ip-go/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/quic-go/connect-ip-go"
+    },
+    {
+      "name": "3x-ui",
+      "family": "Management panels",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/3x-ui/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/MHSanaei/3x-ui"
+    },
+    {
+      "name": "x-ui (vaxilu)",
+      "family": "Management panels",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/x-ui%20%28vaxilu%29/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/vaxilu/x-ui"
+    },
+    {
+      "name": "x-ui (alireza0)",
+      "family": "Management panels",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/x-ui%20%28alireza0%29/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/alireza0/x-ui"
+    },
+    {
+      "name": "Marzban",
+      "family": "Management panels",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Marzban/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/Gozargah/Marzban"
+    },
+    {
+      "name": "Hiddify Manager",
+      "family": "Management panels",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Hiddify%20Manager/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/hiddify/Hiddify-Manager"
+    },
+    {
+      "name": "Remnawave Backend",
+      "family": "Management panels",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Remnawave%20Backend/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/remnawave/backend"
+    },
+    {
+      "name": "OONI Probe CLI",
+      "family": "Network measurement",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/OONI%20Probe%20CLI/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT.",
+      "upstream": "https://github.com/ooni/probe-cli"
+    },
+    {
+      "name": "curl and libcurl",
+      "family": "Network measurement",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/curl%20and%20libcurl/README.md",
+      "status": "supporting-check",
+      "note": "The simulator runner can check the existing curl binary against a COLT fixture.",
+      "upstream": "https://github.com/curl/curl"
+    },
+    {
+      "name": "Nova Tunneling",
+      "family": "Nova Tunneling",
+      "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/Nova%20Tunneling/README.md",
+      "status": "reference-only",
+      "note": "No execution of this project is recorded by COLT."
+    }
+  ],
+  "simulator": [
+    {
+      "id": 1,
+      "name": "Alternate recursive resolver",
+      "family": "DNS resolution",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/1/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 2,
+      "name": "DNS over TLS (DoT)",
+      "family": "DNS resolution",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/2/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 3,
+      "name": "DNS over HTTPS (DoH)",
+      "family": "DNS resolution",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/3/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 4,
+      "name": "DNS over QUIC (DoQ)",
+      "family": "DNS resolution",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/4/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 5,
+      "name": "DNS over DTLS",
+      "family": "DNS resolution",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/5/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 6,
+      "name": "DNSCrypt",
+      "family": "DNS resolution",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/6/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 7,
+      "name": "Anonymized DNSCrypt",
+      "family": "DNS resolution",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/7/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 8,
+      "name": "Oblivious DoH (ODoH)",
+      "family": "DNS resolution",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/8/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 9,
+      "name": "HTTPS",
+      "family": "Transport and addressing",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/9/method.json",
+      "status": "lab-fixture",
+      "note": "The standard HTTPS file fixture uses a fixed lab address and a trusted local certificate."
+    },
+    {
+      "id": 10,
+      "name": "Encrypted Client Hello (ECH)",
+      "family": "Transport and addressing",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/10/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 11,
+      "name": "Preconfigured destination address",
+      "family": "Transport and addressing",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/11/method.json",
+      "status": "lab-fixture",
+      "note": "The standard HTTPS file fixture uses a fixed lab address and a trusted local certificate."
+    },
+    {
+      "id": 12,
+      "name": "Happy Eyeballs",
+      "family": "Transport and addressing",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/12/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 13,
+      "name": "HTTP/3 fallback",
+      "family": "Transport and addressing",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/13/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 14,
+      "name": "HTTP Alternative Services (Alt-Svc)",
+      "family": "Transport and addressing",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/14/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 15,
+      "name": "Multipath TCP",
+      "family": "Transport and addressing",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/15/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 16,
+      "name": "HTTP CONNECT",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/16/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 17,
+      "name": "HTTPS proxy",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/17/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 18,
+      "name": "SOCKS5",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/18/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 19,
+      "name": "Publisher-operated reverse proxy",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/19/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 20,
+      "name": "Shadowsocks",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/20/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 21,
+      "name": "Trojan",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/21/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 22,
+      "name": "Hysteria 2",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/22/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 23,
+      "name": "TUIC",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/23/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 24,
+      "name": "Lantern",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/24/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 25,
+      "name": "Signal TLS Proxy",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/25/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 26,
+      "name": "Telegram MTProxy",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/26/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 27,
+      "name": "WireGuard",
+      "family": "Network tunnels",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/27/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 28,
+      "name": "AmneziaWG",
+      "family": "Network tunnels",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/28/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 29,
+      "name": "OpenVPN",
+      "family": "Network tunnels",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/29/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 30,
+      "name": "OpenConnect and ocserv",
+      "family": "Network tunnels",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/30/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 31,
+      "name": "IPsec with IKEv2",
+      "family": "Network tunnels",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/31/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 32,
+      "name": "SSH forwarding",
+      "family": "Network tunnels",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/32/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 33,
+      "name": "SoftEther VPN",
+      "family": "Network tunnels",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/33/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 34,
+      "name": "Psiphon",
+      "family": "Network tunnels",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/34/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 35,
+      "name": "MASQUE CONNECT-UDP",
+      "family": "Network tunnels",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/35/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 36,
+      "name": "MASQUE CONNECT-IP",
+      "family": "Network tunnels",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/36/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 37,
+      "name": "Tor public relays",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/37/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 38,
+      "name": "Onion services",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/38/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 39,
+      "name": "Tor bridges",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/39/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 40,
+      "name": "obfs4",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/40/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 41,
+      "name": "Snowflake",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/41/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 42,
+      "name": "WebTunnel",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/42/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 43,
+      "name": "meek and CDN-mediated relays",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/43/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 44,
+      "name": "Psiphon Conduit",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/44/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 45,
+      "name": "I2P",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/45/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 46,
+      "name": "Alternate access provider",
+      "family": "Alternate links and content delivery",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/46/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 47,
+      "name": "Independent uplink",
+      "family": "Alternate links and content delivery",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/47/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 48,
+      "name": "Carrier-assisted refraction networking",
+      "family": "Alternate links and content delivery",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/48/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 49,
+      "name": "Publisher mirror",
+      "family": "Alternate links and content delivery",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/49/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 50,
+      "name": "Peer-cached web content with Ceno and Ouinet",
+      "family": "Alternate links and content delivery",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/50/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 51,
+      "name": "Addressed content with IPFS",
+      "family": "Alternate links and content delivery",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/51/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 52,
+      "name": "Peer-distributed files with BitTorrent",
+      "family": "Alternate links and content delivery",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/52/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 53,
+      "name": "Offline content packages",
+      "family": "Alternate links and content delivery",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/53/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 54,
+      "name": "Local message synchronization",
+      "family": "Alternate links and content delivery",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/54/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 55,
+      "name": "SNI spoofing and name mismatch",
+      "family": "Transport and addressing",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/55/method.json",
+      "status": "excluded",
+      "note": "Inspection evasion and exploit behavior are outside COLT's executable tests."
+    },
+    {
+      "id": 56,
+      "name": "VMess",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/56/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 57,
+      "name": "VLESS",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/57/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 58,
+      "name": "Domain fronting",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/58/method.json",
+      "status": "excluded",
+      "note": "Inspection evasion and exploit behavior are outside COLT's executable tests."
+    },
+    {
+      "id": 59,
+      "name": "Format-transforming encryption",
+      "family": "Experimental transports",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/59/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 60,
+      "name": "ScrambleSuit",
+      "family": "Experimental transports",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/60/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 61,
+      "name": "TapDance",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/61/method.json",
+      "status": "excluded",
+      "note": "Inspection evasion and exploit behavior are outside COLT's executable tests."
+    },
+    {
+      "id": 62,
+      "name": "Telex",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/62/method.json",
+      "status": "excluded",
+      "note": "Inspection evasion and exploit behavior are outside COLT's executable tests."
+    },
+    {
+      "id": 63,
+      "name": "Collage",
+      "family": "Content delivery",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/63/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 64,
+      "name": "SWEET",
+      "family": "Content delivery",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/64/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 65,
+      "name": "FreeWave",
+      "family": "Experimental transports",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/65/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 66,
+      "name": "Flash proxy",
+      "family": "Relay networks",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/66/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    },
+    {
+      "id": 67,
+      "name": "Oblivious HTTP",
+      "family": "Application proxies",
+      "source": "https://github.com/irandigitalresistance/iran-censorship-simulator/blob/8cfb38822825ffcf979fd7267a6c8c1cea6795aa/evidence/access-methods/methods/67/method.json",
+      "status": "reference-only",
+      "note": "No implementation of this method is exercised by COLT."
+    }
+  ]
+}

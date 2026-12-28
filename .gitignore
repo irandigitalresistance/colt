@@ -1,0 +1,10 @@
+/build/
+/.work/
+/var/
+__pycache__/
+*.colt
+*.pcap
+*.pcapng
+*.key
+*.pem
+/.colt-*/

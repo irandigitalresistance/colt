@@ -1,0 +1,7 @@
+{
+  "id": "lab-dns",
+  "role": "supporting",
+  "protocol": "DNS",
+  "directions": [],
+  "evidence": "Go resolver against the existing simulator's domestic DNS fixture"
+}

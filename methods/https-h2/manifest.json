@@ -1,0 +1,8 @@
+{
+  "id": "https-h2",
+  "role": "transfer",
+  "protocol": "HTTP/2.0",
+  "port": 18444,
+  "directions": ["upload", "download"],
+  "evidence": "Standard Go HTTPS with generated lab files"
+}
