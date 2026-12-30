@@ -1,0 +1,659 @@
+{
+  "profile_version": 2,
+  "scope": "Isolated local Linux arm64 device VPN. One active client in 18 containers.",
+  "lab_binary_sha256": {
+    "colt-client": "16ff4d0e68af5e1a89dae539a1fdf2d29e85067254d1487da8364bb8e9cc49ce",
+    "colt-server": "a02db5fdc3ecd5dec56316f309b8b64e8c228a6c29ba0cfe84fa95caa3db8c45"
+  },
+  "gateway_check": "Fresh stream and/or datagram challenge on each configured route",
+  "application_check": "Independent HTTPS response and/or 512-byte UDP echo verified via device TUN",
+  "trials": [
+    {
+      "trial": 1,
+      "initial_passed": 34,
+      "blocked_failed": "wireguard",
+      "blocked_passed": 33,
+      "backup_selected_ms": 1161,
+      "backup_https_ms": 1193,
+      "outage_accepted_https": false,
+      "outage_observed_ms": 11814,
+      "restored": "TCP wireguard · UDP openvpn-tcp",
+      "restored_https_ms": 434,
+      "server_tcp_flows": {
+        "wireguard": 1,
+        "openvpn-tcp": 1
+      }
+    },
+    {
+      "trial": 2,
+      "initial_passed": 34,
+      "blocked_failed": "wireguard",
+      "blocked_passed": 33,
+      "backup_selected_ms": 1163,
+      "backup_https_ms": 1177,
+      "outage_accepted_https": false,
+      "outage_observed_ms": 11897,
+      "restored": "TCP wireguard · UDP openvpn-tcp",
+      "restored_https_ms": 1423,
+      "server_tcp_flows": {
+        "wireguard": 1,
+        "openvpn-tcp": 1
+      }
+    },
+    {
+      "trial": 3,
+      "initial_passed": 34,
+      "blocked_failed": "wireguard",
+      "blocked_passed": 33,
+      "backup_selected_ms": 1151,
+      "backup_https_ms": 1164,
+      "outage_accepted_https": false,
+      "outage_observed_ms": 11735,
+      "restored": "TCP wireguard · UDP openvpn-tcp",
+      "restored_https_ms": 561,
+      "server_tcp_flows": {
+        "wireguard": 1,
+        "openvpn-tcp": 1
+      }
+    },
+    {
+      "trial": 4,
+      "initial_passed": 34,
+      "blocked_failed": "wireguard",
+      "blocked_passed": 33,
+      "backup_selected_ms": 1267,
+      "backup_https_ms": 1291,
+      "outage_accepted_https": false,
+      "outage_observed_ms": 11813,
+      "restored": "TCP wireguard · UDP openvpn-tcp",
+      "restored_https_ms": 421,
+      "server_tcp_flows": {
+        "wireguard": 1,
+        "openvpn-tcp": 1
+      }
+    },
+    {
+      "trial": 5,
+      "initial_passed": 34,
+      "blocked_failed": "wireguard",
+      "blocked_passed": 33,
+      "backup_selected_ms": 903,
+      "backup_https_ms": 912,
+      "outage_accepted_https": false,
+      "outage_observed_ms": 11915,
+      "restored": "TCP wireguard · UDP openvpn-tcp",
+      "restored_https_ms": 376,
+      "server_tcp_flows": {
+        "wireguard": 1,
+        "openvpn-tcp": 1
+      }
+    }
+  ],
+  "trial_timing": "Backup times measured in client from blocking WireGuard. Outage and restoration times include Docker orchestration.",
+  "walk": [
+    {
+      "removed": null,
+      "tcp": "wireguard",
+      "udp": "wireguard",
+      "observed_ms": 0
+    },
+    {
+      "removed": "wireguard",
+      "tcp": "openvpn-tcp",
+      "udp": "openvpn-tcp",
+      "observed_ms": 1116
+    },
+    {
+      "removed": "openvpn-tcp",
+      "tcp": "openvpn-udp",
+      "udp": "openvpn-udp",
+      "observed_ms": 1311
+    },
+    {
+      "removed": "openvpn-udp",
+      "tcp": "shadowsocks",
+      "udp": "shadowsocks",
+      "observed_ms": 1340
+    },
+    {
+      "removed": "shadowsocks",
+      "tcp": "shadowsocks-2022",
+      "udp": "shadowsocks-2022",
+      "observed_ms": 1304
+    },
+    {
+      "removed": "shadowsocks-2022",
+      "tcp": "hysteria2",
+      "udp": "hysteria2",
+      "observed_ms": 1325
+    },
+    {
+      "removed": "hysteria2",
+      "tcp": "hysteria",
+      "udp": "hysteria",
+      "observed_ms": 592
+    },
+    {
+      "removed": "hysteria",
+      "tcp": "tuic",
+      "udp": "tuic",
+      "observed_ms": 612
+    },
+    {
+      "removed": "tuic",
+      "tcp": "https-connect",
+      "udp": "vless-tls",
+      "observed_ms": 613
+    },
+    {
+      "removed": "https-connect",
+      "tcp": "ssh",
+      "udp": "vless-tls",
+      "observed_ms": 1326
+    },
+    {
+      "removed": "ssh",
+      "tcp": "vless-tls",
+      "udp": "vless-tls",
+      "observed_ms": 1330
+    },
+    {
+      "removed": "vless-tls",
+      "tcp": "vless-ws",
+      "udp": "vless-ws",
+      "observed_ms": 1334
+    },
+    {
+      "removed": "vless-ws",
+      "tcp": "vless-http",
+      "udp": "vless-http",
+      "observed_ms": 1348
+    },
+    {
+      "removed": "vless-http",
+      "tcp": "vless-grpc",
+      "udp": "vless-grpc",
+      "observed_ms": 1141
+    },
+    {
+      "removed": "vless-grpc",
+      "tcp": "vless-httpupgrade",
+      "udp": "vless-httpupgrade",
+      "observed_ms": 1341
+    },
+    {
+      "removed": "vless-httpupgrade",
+      "tcp": "vless-quic",
+      "udp": "vless-quic",
+      "observed_ms": 1361
+    },
+    {
+      "removed": "vless-quic",
+      "tcp": "vmess-tls",
+      "udp": "vmess-tls",
+      "observed_ms": 603
+    },
+    {
+      "removed": "vmess-tls",
+      "tcp": "vmess-ws",
+      "udp": "vmess-ws",
+      "observed_ms": 1318
+    },
+    {
+      "removed": "vmess-ws",
+      "tcp": "vmess-http",
+      "udp": "vmess-http",
+      "observed_ms": 1346
+    },
+    {
+      "removed": "vmess-http",
+      "tcp": "vmess-grpc",
+      "udp": "vmess-grpc",
+      "observed_ms": 1302
+    },
+    {
+      "removed": "vmess-grpc",
+      "tcp": "vmess-httpupgrade",
+      "udp": "vmess-httpupgrade",
+      "observed_ms": 1066
+    },
+    {
+      "removed": "vmess-httpupgrade",
+      "tcp": "vmess-quic",
+      "udp": "vmess-quic",
+      "observed_ms": 1449
+    },
+    {
+      "removed": "vmess-quic",
+      "tcp": "trojan-tls",
+      "udp": "trojan-tls",
+      "observed_ms": 465
+    },
+    {
+      "removed": "trojan-tls",
+      "tcp": "trojan-ws",
+      "udp": "trojan-ws",
+      "observed_ms": 986
+    },
+    {
+      "removed": "trojan-ws",
+      "tcp": "trojan-http",
+      "udp": "trojan-http",
+      "observed_ms": 1333
+    },
+    {
+      "removed": "trojan-http",
+      "tcp": "trojan-grpc",
+      "udp": "trojan-grpc",
+      "observed_ms": 878
+    },
+    {
+      "removed": "trojan-grpc",
+      "tcp": "trojan-httpupgrade",
+      "udp": "trojan-httpupgrade",
+      "observed_ms": 938
+    },
+    {
+      "removed": "trojan-httpupgrade",
+      "tcp": "trojan-quic",
+      "udp": "trojan-quic",
+      "observed_ms": 1357
+    },
+    {
+      "removed": "trojan-quic",
+      "tcp": "connect-ip",
+      "udp": "connect-udp",
+      "observed_ms": 626
+    },
+    {
+      "removed": "connect-udp",
+      "tcp": "connect-ip",
+      "udp": "connect-ip",
+      "observed_ms": 621
+    },
+    {
+      "removed": "connect-ip",
+      "tcp": "openconnect",
+      "udp": "openconnect",
+      "observed_ms": 483
+    },
+    {
+      "removed": "openconnect",
+      "tcp": "amneziawg-go",
+      "udp": "amneziawg-go",
+      "observed_ms": 982
+    },
+    {
+      "removed": "amneziawg-go",
+      "tcp": "naive-h2",
+      "udp": "offline",
+      "observed_ms": 11233
+    },
+    {
+      "removed": "naive-h2",
+      "tcp": "naive-h3",
+      "udp": "offline",
+      "observed_ms": 1136
+    },
+    {
+      "removed": "naive-h3",
+      "tcp": "offline",
+      "udp": "offline",
+      "observed_ms": 12569
+    }
+  ],
+  "walk_timing": "Time to observe both expected selectors, including Docker overhead. Offline requires exhausting available alternatives.",
+  "routes": [
+    {
+      "id": "wireguard",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 2,
+      "udp_flows": 1
+    },
+    {
+      "id": "openvpn-tcp",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "openvpn-udp",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "shadowsocks",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "shadowsocks-2022",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "hysteria2",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "hysteria",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "tuic",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "https-connect",
+      "payloads": [
+        "tcp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 0
+    },
+    {
+      "id": "ssh",
+      "payloads": [
+        "tcp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 0
+    },
+    {
+      "id": "vless-tls",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 3
+    },
+    {
+      "id": "vless-ws",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "vless-http",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "vless-grpc",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "vless-httpupgrade",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "vless-quic",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "vmess-tls",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "vmess-ws",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "vmess-http",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "vmess-grpc",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "vmess-httpupgrade",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "vmess-quic",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "trojan-tls",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "trojan-ws",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "trojan-http",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "trojan-grpc",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "trojan-httpupgrade",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "trojan-quic",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "connect-udp",
+      "payloads": [
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 0,
+      "udp_flows": 1
+    },
+    {
+      "id": "connect-ip",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 2,
+      "udp_flows": 1
+    },
+    {
+      "id": "openconnect",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "amneziawg-go",
+      "payloads": [
+        "tcp",
+        "udp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 1
+    },
+    {
+      "id": "naive-h2",
+      "payloads": [
+        "tcp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 0
+    },
+    {
+      "id": "naive-h3",
+      "payloads": [
+        "tcp"
+      ],
+      "diagnostic": "passed",
+      "tcp_flows": 1,
+      "udp_flows": 0
+    }
+  ],
+  "local_reenrollment": {
+    "replaced_profile_failed": 34,
+    "fresh_profile_passed": 34,
+    "skipped": 0
+  },
+  "android_emulator": {
+    "passed": 34,
+    "wireguard_blocked_passed": 33,
+    "wireguard_blocked_failed": 1,
+    "stream_echo_before_and_after": true
+  },
+  "macos_helper": {
+    "passed": 34,
+    "endpoint_adjusted_to_loopback": true
+  },
+  "windows": "Cross-build and vet only for x64 and ARM64"
+}

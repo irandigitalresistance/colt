@@ -6,512 +6,688 @@
       "name": "Xray-core",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Xray-core/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "vless-tls",
+        "vless-ws",
+        "vless-http",
+        "vless-grpc",
+        "vless-httpupgrade",
+        "vless-quic",
+        "vmess-tls",
+        "vmess-ws",
+        "vmess-http",
+        "vmess-grpc",
+        "vmess-httpupgrade",
+        "vmess-quic",
+        "trojan-tls",
+        "trojan-ws",
+        "trojan-http",
+        "trojan-grpc",
+        "trojan-httpupgrade",
+        "trojan-quic",
+        "shadowsocks",
+        "shadowsocks-2022"
+      ],
+      "note": "Shares the VLESS, VMess, Trojan and Shadowsocks families. COLT uses its own paired configurations, without running Xray.",
       "upstream": "https://github.com/XTLS/Xray-core"
     },
     {
       "name": "V2Ray Core",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/V2Ray%20Core/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "vless-tls",
+        "vless-ws",
+        "vless-http",
+        "vless-grpc",
+        "vless-httpupgrade",
+        "vless-quic",
+        "vmess-tls",
+        "vmess-ws",
+        "vmess-http",
+        "vmess-grpc",
+        "vmess-httpupgrade",
+        "vmess-quic",
+        "trojan-tls",
+        "trojan-ws",
+        "trojan-http",
+        "trojan-grpc",
+        "trojan-httpupgrade",
+        "trojan-quic",
+        "shadowsocks"
+      ],
+      "note": "Shares proxy families and transport types. Matching a family does not establish interoperability with each V2Ray version.",
       "upstream": "https://github.com/v2fly/v2ray-core"
     },
     {
       "name": "sing-box",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/sing-box/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "embedded",
+      "routes": [
+        "wireguard",
+        "openvpn-tcp",
+        "openvpn-udp",
+        "shadowsocks",
+        "shadowsocks-2022",
+        "hysteria2",
+        "hysteria",
+        "tuic",
+        "https-connect",
+        "ssh",
+        "vless-tls",
+        "vless-ws",
+        "vless-http",
+        "vless-grpc",
+        "vless-httpupgrade",
+        "vless-quic",
+        "vmess-tls",
+        "vmess-ws",
+        "vmess-http",
+        "vmess-grpc",
+        "vmess-httpupgrade",
+        "vmess-quic",
+        "trojan-tls",
+        "trojan-ws",
+        "trojan-http",
+        "trojan-grpc",
+        "trojan-httpupgrade",
+        "trojan-quic",
+        "openconnect"
+      ],
+      "note": "The linked engine runs both ends where supported, with separate COLT listeners for the SSH and OpenConnect servers.",
       "upstream": "https://github.com/SagerNet/sing-box"
     },
     {
       "name": "Shadowsocks C",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Shadowsocks%20C/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "legacy",
+      "routes": [],
+      "note": "This historical implementation predates the authenticated modes in the profile. A legacy cipher would require a separate security decision.",
       "upstream": "https://github.com/shadowsocks/shadowsocks-c"
     },
     {
       "name": "Shadowsocks Go",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Shadowsocks%20Go/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "legacy",
+      "routes": [],
+      "note": "The older Go implementation uses a different cipher set. Its project name alone cannot establish compatibility.",
       "upstream": "https://github.com/shadowsocks/shadowsocks-go"
     },
     {
       "name": "Shadowsocks Rust",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Shadowsocks%20Rust/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "shadowsocks",
+        "shadowsocks-2022"
+      ],
+      "note": "COLT exercises a classic AEAD suite and a 2022 suite through the shared engine. No Rust process runs.",
       "upstream": "https://github.com/shadowsocks/shadowsocks-rust"
     },
     {
       "name": "Outline Tunnel Server",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Outline%20Tunnel%20Server/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "shadowsocks"
+      ],
+      "note": "The shared transport is Shadowsocks AEAD. Outline access keys and management endpoints are outside this profile.",
       "upstream": "https://github.com/OutlineFoundation/tunnel-server"
     },
     {
       "name": "Outline Server",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Outline%20Server/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "management",
+      "routes": [],
+      "note": "Manages access to an Outline tunnel server. The transport is counted above.",
       "upstream": "https://github.com/OutlineFoundation/outline-server"
     },
     {
       "name": "Trojan",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Trojan/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "trojan-tls"
+      ],
+      "note": "TCP with TLS is tested end to end, including a datagram sent inside the proxy session.",
       "upstream": "https://github.com/trojan-gfw/trojan"
     },
     {
       "name": "Trojan-Go",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Trojan-Go/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "trojan-tls",
+        "trojan-ws"
+      ],
+      "note": "TLS and WebSocket carriers overlap. The original implementation and its multiplexing extensions have no separate test.",
       "upstream": "https://github.com/p4gefau1t/trojan-go"
     },
     {
       "name": "Hysteria",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Hysteria/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "hysteria",
+        "hysteria2"
+      ],
+      "note": "The two generations have separate QUIC listeners and credentials. Both carry streams and datagrams.",
       "upstream": "https://github.com/HyNetworks/hysteria"
     },
     {
       "name": "TUIC",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/TUIC/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "tuic"
+      ],
+      "note": "Uses the TUIC v5 family. Both stream and packet forwarding must reply for a pass.",
       "upstream": "https://github.com/tuic-protocol/tuic"
     },
     {
       "name": "NaïveProxy",
       "family": "Proxies",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Na%C3%AFveProxy/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "naive-h2",
+        "naive-h3"
+      ],
+      "note": "HTTP/2 and HTTP/3 CONNECT with Naïve record framing to the sing-box server. COLT uses Go TLS and zero optional client padding. Native Chromium behavior remains untested.",
       "upstream": "https://github.com/klzgrad/naiveproxy"
     },
     {
       "name": "Tor",
       "family": "Relay networks",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Tor/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "overlay",
+      "routes": [],
+      "note": "A Tor circuit needs a directory and participating relays. A single COLT gateway supplies neither.",
       "upstream": "https://gitlab.torproject.org/tpo/core/tor"
     },
     {
       "name": "Tor Browser",
       "family": "Relay networks",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Tor%20Browser/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "application",
+      "routes": [],
+      "note": "Browser with a Tor client. Browser behavior requires a separate application test.",
       "upstream": "https://gitlab.torproject.org/tpo/applications/tor-browser"
     },
     {
       "name": "Orbot for Android",
       "family": "Relay networks",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Orbot%20for%20Android/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "application",
+      "routes": [],
+      "note": "An Android front end for Tor. Its device VPN would compete with the COLT VPN.",
       "upstream": "https://github.com/guardianproject/orbot-android"
     },
     {
       "name": "Rdsys",
       "family": "Relay networks",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Rdsys/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "infrastructure",
+      "routes": [],
+      "note": "Distributes bridge information. It does not carry the user connection.",
       "upstream": "https://gitlab.torproject.org/tpo/anti-censorship/rdsys"
     },
     {
       "name": "Lyrebird",
       "family": "Relay networks",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Lyrebird/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "overlay",
+      "routes": [],
+      "note": "Pluggable transports for a bridge deployment. The profile does not provision a Tor bridge or its transport manager.",
       "upstream": "https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird"
     },
     {
       "name": "Snowflake",
       "family": "Relay networks",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Snowflake/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "overlay",
+      "routes": [],
+      "note": "Requires a broker, proxies and a bridge. A local QUIC reply cannot validate the volunteer network.",
       "upstream": "https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake"
     },
     {
       "name": "WebTunnel",
       "family": "Relay networks",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/WebTunnel/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "overlay",
+      "routes": [],
+      "note": "A Tor bridge transport requires a compatible bridge and frontend. A WebSocket check is insufficient.",
       "upstream": "https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/webtunnel"
     },
     {
       "name": "Psiphon Tunnel Core",
       "family": "Relay networks",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Psiphon%20Tunnel%20Core/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "overlay",
+      "routes": [],
+      "note": "Production access depends on Psiphon server entries and compatible services. A plain SSH connection is insufficient.",
       "upstream": "https://github.com/Psiphon-Labs/psiphon-tunnel-core"
     },
     {
       "name": "Psiphon Conduit",
       "family": "Relay networks",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Psiphon%20Conduit/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "infrastructure",
+      "routes": [],
+      "note": "A participant in the Psiphon relay system, with separate registration and discovery.",
       "upstream": "https://github.com/Psiphon-Inc/conduit"
     },
     {
       "name": "Lantern Headless Client",
       "family": "Relay networks",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Lantern%20Headless%20Client/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "overlay",
+      "routes": [],
+      "note": "Client discovery and relay access depend on Lantern infrastructure outside this pair.",
       "upstream": "https://github.com/getlantern/lantern-headless-client"
     },
     {
       "name": "I2P",
       "family": "Relay networks",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/I2P/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "overlay",
+      "routes": [],
+      "note": "An I2P router joins a peer network and needs destinations or an outproxy.",
       "upstream": "https://github.com/i2p/i2p.i2p"
     },
     {
       "name": "Conjure",
       "family": "Relay networks",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Conjure/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "infrastructure",
+      "routes": [],
+      "note": "Requires cooperation from an on-path network and registration infrastructure.",
       "upstream": "https://github.com/refraction-networking/conjure"
     },
     {
       "name": "wireguard-go",
       "family": "VPNs and remote access",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/wireguard-go/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "embedded",
+      "routes": [
+        "wireguard"
+      ],
+      "note": "The original Go implementation serves legacy diagnostics. The v2 route uses the sing-box WireGuard implementation.",
       "upstream": "https://git.zx2c4.com/wireguard-go"
     },
     {
       "name": "AmneziaWG Go",
       "family": "VPNs and remote access",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/AmneziaWG%20Go/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "embedded",
+      "routes": [
+        "amneziawg-go"
+      ],
+      "note": "Runs upstream AmneziaWG Go with independent keys in WireGuard-compatible mode. Special obfuscation parameters are not tested.",
       "upstream": "https://github.com/amnezia-vpn/amneziawg-go"
     },
     {
       "name": "OpenVPN",
       "family": "VPNs and remote access",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/OpenVPN/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "openvpn-tcp",
+        "openvpn-udp"
+      ],
+      "note": "Two TLS-authenticated OpenVPN endpoints run over TCP and UDP. The shared engine handles the IP stack.",
       "upstream": "https://github.com/OpenVPN/openvpn"
     },
     {
       "name": "OpenVPN 3 Core",
       "family": "VPNs and remote access",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/OpenVPN%203%20Core/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "openvpn-tcp",
+        "openvpn-udp"
+      ],
+      "note": "A second implementation of the client protocol. No independent OpenVPN 3 binary is launched.",
       "upstream": "https://github.com/OpenVPN/openvpn3"
     },
     {
       "name": "OpenConnect",
       "family": "VPNs and remote access",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/OpenConnect/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "openconnect"
+      ],
+      "note": "CSTP over TLS with direct session authentication. DTLS, browser login and other vendor protocols are outside this test.",
       "upstream": "https://gitlab.com/openconnect/openconnect"
     },
     {
       "name": "ocserv",
       "family": "VPNs and remote access",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/ocserv/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "openconnect"
+      ],
+      "note": "COLT provides the CSTP server side for the same route. No external ocserv daemon is installed.",
       "upstream": "https://gitlab.com/openconnect/ocserv"
     },
     {
       "name": "strongSwan",
       "family": "VPNs and remote access",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/strongSwan/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "requires-runtime",
+      "routes": [],
+      "note": "IKEv2 and IPsec need a matching key manager and packet policy on every platform. No IPsec backend is bundled.",
       "upstream": "https://github.com/strongswan/strongswan"
     },
     {
       "name": "SoftEther VPN",
       "family": "VPNs and remote access",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/SoftEther%20VPN/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "requires-runtime",
+      "routes": [],
+      "note": "The native hub protocol needs its own backend. SoftEther’s optional OpenVPN compatibility cannot establish a native pass.",
       "upstream": "https://github.com/SoftEtherVPN/SoftEtherVPN"
     },
     {
       "name": "Windscribe Desktop",
       "family": "VPNs and remote access",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Windscribe%20Desktop/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "application",
+      "routes": [],
+      "note": "Provider application requiring its own authorization. Its underlying protocols may overlap with other rows.",
       "upstream": "https://github.com/Windscribe/Desktop-App"
     },
     {
       "name": "Portable OpenSSH",
       "family": "VPNs and remote access",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Portable%20OpenSSH/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "protocol",
+      "routes": [
+        "ssh"
+      ],
+      "note": "Pinned SSH host key and authenticated TCP forwarding through Go SSH. Neither a shell nor an OpenSSH daemon is provided.",
       "upstream": "https://github.com/openssh/openssh-portable"
     },
     {
       "name": "Briar",
       "family": "Messaging",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Briar/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "application",
+      "routes": [],
+      "note": "Carries Briar messages between contacts. It cannot provide a general device route.",
       "upstream": "https://code.briarproject.org/briar/briar"
     },
     {
       "name": "Signal TLS Proxy",
       "family": "Messaging",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Signal%20TLS%20Proxy/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "application",
+      "routes": [],
+      "note": "Forwards Signal traffic to specific Signal services. The COLT verifier is outside that destination set.",
       "upstream": "https://github.com/signalapp/Signal-TLS-Proxy"
     },
     {
       "name": "Telegram MTProxy",
       "family": "Messaging",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Telegram%20MTProxy/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "application",
+      "routes": [],
+      "note": "Speaks a Telegram-specific proxy protocol for Telegram data centers.",
       "upstream": "https://github.com/TelegramMessenger/MTProxy"
     },
     {
       "name": "Ceno Browser for Android",
       "family": "Shared and offline content",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Ceno%20Browser%20for%20Android/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "application",
+      "routes": [],
+      "note": "Browser and distributed web cache. It requires a page retrieval test.",
       "upstream": "https://gitlab.com/ceno-app/ceno-android"
     },
     {
       "name": "Ouinet",
       "family": "Shared and offline content",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Ouinet/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "content",
+      "routes": [],
+      "note": "Distributes web content via peers and caches. A route probe would miss cache and peer behavior.",
       "upstream": "https://gitlab.com/equalitie/ouinet"
     },
     {
       "name": "Kubo",
       "family": "Shared and offline content",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Kubo/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "content",
+      "routes": [],
+      "note": "Retrieves content by identifier over IPFS. Its natural test is retrieval of a known object.",
       "upstream": "https://github.com/ipfs/kubo"
     },
     {
       "name": "qBittorrent",
       "family": "Shared and offline content",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/qBittorrent/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "content",
+      "routes": [],
+      "note": "Transfers torrent pieces through a swarm, requiring a seeded fixture and peer.",
       "upstream": "https://github.com/qbittorrent/qBittorrent"
     },
     {
       "name": "rsync",
       "family": "Shared and offline content",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/rsync/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "content",
+      "routes": [],
+      "note": "Synchronizes files over a transport. It could be a workload on the SSH path but is not a new route.",
       "upstream": "https://github.com/RsyncProject/rsync"
     },
     {
       "name": "libkiwix",
       "family": "Shared and offline content",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/libkiwix/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "content",
+      "routes": [],
+      "note": "Reads offline ZIM archives and can work without a network connection.",
       "upstream": "https://github.com/kiwix/libkiwix"
     },
     {
       "name": "Unbound",
       "family": "Domain names",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Unbound/README.md",
-      "status": "local-substitute",
-      "note": "The simulator DNS fixture supports a local lookup check. Unbound itself is untested.",
+      "status": "dns",
+      "routes": [],
+      "note": "A recursive resolver. The lab DNS fixture exercises name lookup without running Unbound.",
       "upstream": "https://github.com/NLnetLabs/unbound"
     },
     {
       "name": "CoreDNS",
       "family": "Domain names",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/CoreDNS/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "dns",
+      "routes": [],
+      "note": "A DNS server with configurable plugins. A resolver answer cannot certify which server produced it.",
       "upstream": "https://github.com/coredns/coredns"
     },
     {
       "name": "AdGuard DNSProxy",
       "family": "Domain names",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/AdGuard%20DNSProxy/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "dns",
+      "routes": [],
+      "note": "Relays DNS requests to resolvers. It needs a DNS-specific upstream test.",
       "upstream": "https://github.com/AdguardTeam/dnsproxy"
     },
     {
       "name": "Stubby",
       "family": "Domain names",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Stubby/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "dns",
+      "routes": [],
+      "note": "A local DNS-over-TLS stub needing a separate TLS resolver.",
       "upstream": "https://github.com/getdnsapi/stubby"
     },
     {
       "name": "dnscrypt-proxy",
       "family": "Domain names",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/dnscrypt-proxy/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "dns",
+      "routes": [],
+      "note": "Client for encrypted DNS. Resolver discovery and authentication require a separate DNS test.",
       "upstream": "https://github.com/DNSCrypt/dnscrypt-proxy"
     },
     {
       "name": "doh-server",
       "family": "Domain names",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/doh-server/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "dns",
+      "routes": [],
+      "note": "Serves DNS over HTTPS. Legacy DoH checks do not certify this implementation.",
       "upstream": "https://github.com/DNSCrypt/doh-server"
     },
     {
       "name": "odoh-go",
       "family": "Domain names",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/odoh-go/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "dns",
+      "routes": [],
+      "note": "Oblivious DNS separates relay and target roles. One ordinary DoH exchange cannot test it.",
       "upstream": "https://github.com/cloudflare/odoh-go"
     },
     {
       "name": "NGINX",
       "family": "Web connections",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/NGINX/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "infrastructure",
+      "routes": [],
+      "note": "Can terminate TLS or forward HTTP connections. Those server roles do not identify a client transport.",
       "upstream": "https://github.com/nginx/nginx"
     },
     {
       "name": "aioquic",
       "family": "Web connections",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/aioquic/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "component",
+      "routes": [],
+      "note": "Python QUIC and HTTP/3 implementation. Its API needs a specific higher-level protocol.",
       "upstream": "https://github.com/aiortc/aioquic"
     },
     {
       "name": "quiche",
       "family": "Web connections",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/quiche/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "component",
+      "routes": [],
+      "note": "Rust QUIC implementation. A generic QUIC handshake cannot prove a usable COLT route.",
       "upstream": "https://github.com/cloudflare/quiche"
     },
     {
       "name": "quic-go",
       "family": "Web connections",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/quic-go/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "embedded",
+      "routes": [
+        "connect-udp",
+        "connect-ip"
+      ],
+      "note": "Runs the HTTP/3 sessions for both MASQUE methods. The engine’s other QUIC transports use a separate dependency.",
       "upstream": "https://github.com/quic-go/quic-go"
     },
     {
       "name": "masque-go",
       "family": "Web connections",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/masque-go/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "embedded",
+      "routes": [
+        "connect-udp"
+      ],
+      "note": "CONNECT-UDP uses a dedicated HTTP/3 listener and an authenticated datagram exchange. It is unavailable to TCP flows.",
       "upstream": "https://github.com/quic-go/masque-go"
     },
     {
       "name": "connect-ip-go",
       "family": "Web connections",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/connect-ip-go/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "embedded",
+      "routes": [
+        "connect-ip"
+      ],
+      "note": "CONNECT-IP assigns an address and advertises permitted routes over HTTP/3. Both TCP and UDP cross the IP tunnel.",
       "upstream": "https://github.com/quic-go/connect-ip-go"
     },
     {
       "name": "3x-ui",
       "family": "Management panels",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/3x-ui/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "management",
+      "routes": [],
+      "note": "Manages Xray configurations and accounts. See the Xray protocol families above.",
       "upstream": "https://github.com/MHSanaei/3x-ui"
     },
     {
       "name": "x-ui (vaxilu)",
       "family": "Management panels",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/x-ui%20%28vaxilu%29/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "management",
+      "routes": [],
+      "note": "A control panel for an underlying proxy server, without a separate wire format.",
       "upstream": "https://github.com/vaxilu/x-ui"
     },
     {
       "name": "x-ui (alireza0)",
       "family": "Management panels",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/x-ui%20%28alireza0%29/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "management",
+      "routes": [],
+      "note": "A panel variant managing proxy settings. Testing it requires administrative API checks.",
       "upstream": "https://github.com/alireza0/x-ui"
     },
     {
       "name": "Marzban",
       "family": "Management panels",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Marzban/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "management",
+      "routes": [],
+      "note": "Manages users and Xray nodes. Its subscriptions are separate from transport negotiation.",
       "upstream": "https://github.com/Gozargah/Marzban"
     },
     {
       "name": "Hiddify Manager",
       "family": "Management panels",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Hiddify%20Manager/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "management",
+      "routes": [],
+      "note": "Deploys and manages multiple services. Its administrative workflow is outside a connection test.",
       "upstream": "https://github.com/hiddify/Hiddify-Manager"
     },
     {
       "name": "Remnawave Backend",
       "family": "Management panels",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Remnawave%20Backend/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "management",
+      "routes": [],
+      "note": "A control service for users, nodes and subscriptions. It has no client data channel of its own.",
       "upstream": "https://github.com/remnawave/backend"
     },
     {
       "name": "OONI Probe CLI",
       "family": "Network measurement",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/OONI%20Probe%20CLI/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT.",
+      "status": "measurement",
+      "routes": [],
+      "note": "Measures network conditions. The local lab does not run public measurement campaigns.",
       "upstream": "https://github.com/ooni/probe-cli"
     },
     {
@@ -519,15 +695,17 @@
       "family": "Network measurement",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/curl%20and%20libcurl/README.md",
       "status": "supporting-check",
-      "note": "The simulator runner can check the existing curl binary against a COLT fixture.",
+      "routes": [],
+      "note": "The lab uses curl to verify a separate HTTPS transaction before and after fallback.",
       "upstream": "https://github.com/curl/curl"
     },
     {
       "name": "Nova Tunneling",
       "family": "Nova Tunneling",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/Nova%20Tunneling/README.md",
-      "status": "reference-only",
-      "note": "No execution of this project is recorded by COLT."
+      "status": "requires-runtime",
+      "routes": [],
+      "note": "The existing project depends on a signaling and meeting service. A self-contained pair cannot exercise that service."
     }
   ],
   "simulator": [

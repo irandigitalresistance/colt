@@ -78,11 +78,13 @@ colt-server verify-archive --file .work/lab/archive/case.zip
 
 Use the filename printed by the runner in place of `case.zip`. A quota error keeps the original simulator recording and stops the suite. A report assembled from a planned trial manifest also lists trials for which it found no evidence. Keep private captures, enrollment files and local state outside version control.
 
-## Add a check
+## Add a transfer check
 
 Add a method manifest under `methods/` with an identifier, role, supported directions and evidence label. Build from the checked-in registry and add tests for the method-specific behavior. Reuse the transfer journal, fixture verification and result schema. A method that only observes a lab service should return its own check result. The receiver is responsible for a transfer result.
 
 The catalog comes from pinned snapshots of the sibling repositories. Regenerate it locally with `python3 lab/catalog.py` when those source snapshots change. A reference, a modeled result and an original software run are different kinds of evidence. This release's catalog does not claim that every reference has been executed.
+
+Device VPN routes use a separate [shared registry](methods.md#extending-the-registry). Their checks run through the actual gateway and use one version 2 profile. The [device experiment](methods.md#repeat-the-local-tests) tests automatic switching and outage recovery independently of the transfer journal.
 
 ## Verify the programs
 

@@ -60,7 +60,7 @@ private final class ClientModel: ObservableObject {
     func testAllMethods() {
         guard !busy, state.profile, !state.active else { return }
         busy = true
-        feedback = "Testing the gateway and DNS through a temporary tunnel…"
+        feedback = "Testing every configured method…"
         report = ""
         Task {
             defer { busy = false }
@@ -134,7 +134,7 @@ private final class ClientModel: ObservableObject {
                     throw BackendError(message: "Administrator approval was canceled.")
                 }
                 if privileged {
-                    throw BackendError(message: "Could not change the VPN. Check administrator approval and WireGuard tools.")
+                    throw BackendError(message: "Could not change the VPN. Check administrator approval and the imported profile.")
                 }
                 throw BackendError(message: text.isEmpty ? "The COLT operation could not finish." : text)
             }
@@ -157,7 +157,7 @@ struct COLTApplication: App {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("COLT").font(.largeTitle.bold())
-                        Text("Device VPN · WireGuard over UDP").foregroundStyle(.secondary)
+                        Text("Device VPN · Automatic fallback with multi-method profiles").foregroundStyle(.secondary)
                     }
                 }
                 VStack(alignment: .leading, spacing: 10) {
@@ -211,7 +211,7 @@ struct COLTApplication: App {
                     }
                 }
 
-                if model.checked && !model.state.engine {
+                if model.checked && model.state.profile && !model.state.engine {
                     Text("Install WireGuard tools with Homebrew").foregroundStyle(.secondary)
                     Text("brew install wireguard-tools").font(.system(.body, design: .monospaced))
                         .textSelection(.enabled)

@@ -43,7 +43,7 @@ def package(arch, version, destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="0.0.22")
+    parser.add_argument("--version", default="0.0.23")
     args = parser.parse_args()
     if not all(part.isdigit() for part in args.version.split(".")) or args.version.count(".") != 2:
         parser.error("Use a numeric version like 0.1.0")

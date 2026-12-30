@@ -2,7 +2,7 @@
 
 [راهنمای فارسی](README.fa.md)
 
-COLT has two kinds of profiles. A **VPN profile** lets Android, macOS and Windows route device traffic through a Linux WireGuard gateway. A **transfer profile** lets Android and the Linux CLI run repeatable upload and download experiments. The Linux CLI can also test VPN profiles. COLT runs independently of the optional Iran Censorship Simulator.
+A **version 2 VPN profile** gives the Linux CLI, Android, macOS and Windows clients one private `.colt` file for testing routes and switching between them. The original WireGuard profiles still work. A separate **transfer profile** runs repeatable file experiments on Android and the Linux CLI. COLT runs independently of the optional simulator.
 
 For transfer experiments, the server provides two HTTPS listeners on separate ports. If one fails, the client can switch to the other and continue from the last verified position, even after a restart. Each client uses its own `.colt` profile and state directory. The server generates test files and verifies the received bytes.
 
@@ -15,21 +15,44 @@ For transfer experiments, the server provides two HTTPS listeners on separate po
 
 | Folder | Application |
 | --- | --- |
-| [`server/cli/`](server/cli/) | Linux server, WireGuard gateway, client enrollment and live metrics |
+| [`server/cli/`](server/cli/) | Linux server, VPN gateways, client enrollment and live metrics |
 | [`client/cli/`](client/cli/) | Linux client for path checks, file transfers and reports |
 | [`client/android/`](client/android/) | Android client for path checks, file transfers and device-wide VPN routing |
 | [`client/windows/`](client/windows/) | Windows device VPN client |
 | [`client/macos/`](client/macos/) | macOS device VPN client |
 
+## Open a VPN profile on Android
+
+The Android **0.0.22** release only accepts version 1 VPN files. For a multi-method file use **0.0.23** or later. Check the version under **COLT** on the home screen.
+
+1. Save the private `.colt` attachment to **Downloads** on the phone.
+2. In COLT, tap **Open device VPN** → **Import VPN profile**. Open **Downloads** in the file picker and choose the file.
+3. Check the profile name and method count. A profile containing every current method shows **34 methods**.
+4. While disconnected, tap **Test All Methods**. To use the VPN, close the results, tap **Connect VPN** and accept the Android prompt.
+
+If the picker opens on an empty **Recent** screen, use its menu to open **Downloads**. Import works offline. A successful import confirms the app can read the file. The connection test checks whether the gateway responds on your network. Share results privately and keep the profile itself out of screenshots and reports.
+
 ## Test All Methods
 
 Import the VPN `.colt` profile, then choose **Test All Methods** on macOS, Windows, or Android’s **Device VPN** screen. Disconnect COLT first so the gateway sees only one session for this peer. The test uses an in-memory tunnel and leaves your device routes in place.
+
+### Multi-method VPN profiles
+
+All **34 routes** come from [a review of 66 projects](docs/library.md). Twenty projects map to linked code or shared protocols. The count includes transport variants and a separately tested WireGuard implementation. Tools such as control panels and resolvers have other roles.
+
+The client sends fresh data over each configured route and verifies the reply. A working backup cannot mask a failed check. The live VPN chooses separate TCP and UDP routes, switches when a path fails, and keeps checking after a complete outage. Applications may need to reopen existing connections.
+
+Use `vpn init --methods all` with a fresh gateway directory, then `vpn enroll` once per client. An old WireGuard file lacks the additional credentials. With an empty `--allow` list, only the gateway verifier is reachable. Explicitly allow the lab destinations and resolver when testing application traffic. The CLI and apps share the same profile format.
+
+[Create a profile and reproduce the lab test](docs/methods.md) · [Verification results](docs/verification.md)
+
+### Legacy WireGuard profiles
 
 - **WireGuard / UDP** checks for a fresh authenticated reply from the configured gateway. If the gateway uses a hostname, COLT checks its DNS lookup first.
 - **DNS / UDP** and **DNS / TCP** request an IPv4 answer for `example.com` from each configured resolver through that tunnel.
 - **DNS over HTTPS** checks HTTP/1.1 and HTTP/2 separately on recognized Cloudflare, Google and Quad9 resolver addresses. COLT validates the certificate, HTTP version and DNS answer. Other resolvers show these checks as skipped.
 
-Each row shows the outcome and elapsed time. A handshake timeout can mean the address or keys are wrong, the gateway is down, or the network is blocking UDP. A successful handshake followed by DNS failures points to the tunnel addresses, forwarding or the resolver. The DNS rows measure traffic through WireGuard. The research catalog lists additional projects without runnable clients in this release.
+Each row shows the outcome and elapsed time. A handshake timeout can mean the address or keys are wrong, the gateway is down, or the network is blocking UDP. A successful handshake followed by DNS failures points to the tunnel addresses, forwarding or the resolver. The DNS rows measure traffic through WireGuard.
 
 For a **transfer** profile, use **Test All Methods** in Android’s **Transfer server** section. It checks every configured HTTPS listener and the optional test DNS service, continuing after a failure.
 
@@ -47,9 +70,9 @@ Use Go 1.26 or later. The first client build downloads the WireGuard and network
 git clone git@github.com:irandigitalresistance/colt.git
 cd colt
 mkdir -p build
-go test ./...
-go build -trimpath -buildvcs=false -o build/colt-server ./server/cli
-go build -trimpath -buildvcs=false -o build/colt-client ./client/cli
+go test -tags with_gvisor,with_quic ./...
+go build -tags with_gvisor,with_quic -trimpath -buildvcs=false -o build/colt-server ./server/cli
+go build -tags with_gvisor,with_quic -trimpath -buildvcs=false -o build/colt-client ./client/cli
 ~~~
 
 If you have Docker, `./scripts/build.sh` builds both CLIs for Linux amd64 and arm64 and for the local host. The Linux binaries go under `build/linux/`. Run `python3 scripts/package.py` after that build to create the two tarballs and their SHA-256 checksums under `build/packages/`.
@@ -112,7 +135,7 @@ adb reverse tcp:18444 tcp:18444
 
 Remove the two mappings after the test with `adb reverse --remove tcp:18443` and `adb reverse --remove tcp:18444`. The private network setup requires no USB forwarding.
 
-## Route the Android device through COLT
+## Legacy WireGuard gateway for version 1 profiles
 
 The **Device VPN** screen imports the portable `.colt` VPN profile and routes Android app traffic through a WireGuard gateway over UDP. The phone must be able to reach the configured gateway address. The gateway forwards IPv4 by default and routes IPv6 when you enable IPv6 egress on a server with working IPv6 connectivity. [Android VPN routing](https://developer.android.com/develop/connectivity/vpn) · [WireGuard](https://www.wireguard.com/quickstart/)
 
@@ -143,7 +166,7 @@ The server shows the VPN transport and each peer's handshake and byte counts, pl
 
 You can also run the gateway directly on Linux. Install `wireguard-tools`, `iproute2` and `nftables`, enable forwarding in the gateway's network namespace, and use the same `vpn init`, `vpn enroll` and `vpn serve` commands. Set `--egress` to the interface used to reach the internet. Use `--ipv6-egress` at initialization if the gateway has an IPv6 uplink and IPv6 forwarding is enabled. The phone sends both address families into the VPN while connected.
 
-### Install the Windows and macOS clients
+### Windows and macOS with version 1 profiles
 
 Both desktop clients import the same `.colt` profile used by **Device VPN** on Android. Move one profile between devices, or issue a separate `.colt` profile for each device that will connect at the same time.
 

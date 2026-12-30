@@ -68,7 +68,8 @@ public final class VpnActivity extends Activity {
     private Button testButton;
     private TextView testHint;
 
-    private record Profile(String label, Config config) { }
+    private record Profile(String label, Config config, int methods) { }
+    private volatile String methodStatus = "";
     private record Counters(boolean active, boolean handshake, long received, long sent) { }
 
     private static GoBackend backend(Context context) {
@@ -90,6 +91,10 @@ public final class VpnActivity extends Activity {
             feedback.setText("The saved profile could not be read. Import a new VPN profile.");
         }
         renderControls();
+        Uri picked = getIntent().getData();
+        if (state == null && picked != null) {
+            importProfile(picked);
+        }
     }
 
     @Override protected void onResume() {
@@ -132,7 +137,7 @@ public final class VpnActivity extends Activity {
 
         TextView heading = addText(column, "Device VPN", 34, 24);
         heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        addText(column, "WireGuard over UDP", 15, 4);
+        addText(column, "One profile · Automatic method selection", 15, 4);
         status = addText(column, "Checking VPN state…", 22, 28);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         enrollment = addText(column, "", 15, 10);
@@ -202,7 +207,7 @@ public final class VpnActivity extends Activity {
         }
         if (request == VPN_PERMISSION) {
             change(true);
-        } else if (request == PICK_PROFILE && data != null && data.getData() != null && !active) {
+        } else if (request == PICK_PROFILE && data != null && data.getData() != null) {
             importProfile(data.getData());
         }
     }
@@ -212,6 +217,10 @@ public final class VpnActivity extends Activity {
         feedback.setText("");
         renderControls();
         NETWORK.execute(() -> {
+            if (readCounters().active()) {
+                finishWork(() -> feedback.setText("Disconnect COLT before replacing the VPN profile."));
+                return;
+            }
             try (InputStream input = getContentResolver().openInputStream(uri)) {
                 byte[] bytes = readProfile(input);
                 Profile parsed = parse(bytes);
@@ -227,10 +236,16 @@ public final class VpnActivity extends Activity {
                     profile = parsed;
                     feedback.setText("VPN profile imported.");
                 });
+            } catch (ProfileError error) {
+                finishWork(() -> feedback.setText(error.getMessage()));
             } catch (Exception error) {
-                finishWork(() -> feedback.setText("Choose a full-device .colt VPN profile from your gateway."));
+                finishWork(() -> feedback.setText("Could not read this VPN profile. Save the original .colt file to Downloads and select it again."));
             }
         });
+    }
+
+    private static final class ProfileError extends IOException {
+        ProfileError(String message) { super(message); }
     }
 
     static byte[] readProfile(InputStream input) throws IOException {
@@ -242,23 +257,56 @@ public final class VpnActivity extends Activity {
         int n;
         while ((n = input.read(buffer)) != -1) {
             if (output.size() + n > MAX_PROFILE_BYTES) {
-                throw new IOException("Profile too large");
+                throw new ProfileError("This file is too large for a VPN profile. Select the original .colt file.");
             }
             output.write(buffer, 0, n);
         }
         return output.toByteArray();
     }
 
-    private static Profile parse(byte[] bytes) throws Exception {
+    private static JSONObject profileJson(byte[] bytes) throws Exception {
         String source = new String(bytes, StandardCharsets.UTF_8);
         if (source.startsWith("\uFEFF")) {
             source = source.substring(1);
         }
-        JSONObject json = new JSONObject(source);
+        return new JSONObject(source);
+    }
+
+    static boolean isVpnProfile(byte[] bytes) throws Exception {
+        return "colt-vpn".equals(profileJson(bytes).optString("kind"));
+    }
+
+    private static Profile parse(byte[] bytes) throws Exception {
+        JSONObject json = profileJson(bytes);
+        if (!"colt-vpn".equals(json.optString("kind"))) {
+            throw new ProfileError("Select a VPN .colt file here. For a transfer profile, use Import profile on the home screen.");
+        }
+        int version = json.getInt("version");
+        if (version != 1 && version != 2) {
+            throw new ProfileError("This VPN profile version is unsupported. Update COLT or request a compatible file.");
+        }
         String label = json.getString("label");
-        if (!"colt-vpn".equals(json.getString("kind")) || json.getInt("version") != 1
-                || !label.matches("[a-z0-9][a-z0-9-]{0,62}")) {
+        if (!label.matches("[a-z0-9][a-z0-9-]{0,62}")) {
             throw new IOException("Invalid COLT VPN profile");
+        }
+        if (version == 2) {
+            var methods = json.getJSONArray("methods");
+            if (methods.length() == 0 || json.getString("certificate").isEmpty()
+                    || json.getString("gateway").isEmpty() || json.getString("dns").isEmpty()) {
+                throw new ProfileError("This VPN profile is incomplete. Request the original .colt file.");
+            }
+            Set<String> ids = new java.util.HashSet<>();
+            Set<Integer> ports = new java.util.HashSet<>();
+            for (int i = 0; i < methods.length(); i++) {
+                JSONObject method = methods.getJSONObject(i);
+                int port = method.getInt("port");
+                String id = method.getString("id");
+                if (port < 1 || port > 65535 || !ports.add(port) || id.isEmpty()
+                        || !ids.add(id) || method.getString("secret").isEmpty()) {
+                    throw new ProfileError("This VPN profile contains invalid methods. Request a fresh .colt file.");
+                }
+            }
+            return new Profile(label, null, methods.length());
         }
         Config config = Config.parse(new ByteArrayInputStream(json.getString("wireguard").getBytes(StandardCharsets.UTF_8)));
         var local = config.getInterface();
@@ -274,11 +322,36 @@ public final class VpnActivity extends Activity {
         if (gateway.getEndpoint().isEmpty() || !gateway.getAllowedIps().equals(defaultRoutes)) {
             throw new IOException("Expected IPv4 and IPv6 default routes through the gateway");
         }
-        return new Profile(label, config);
+        return new Profile(label, config, 1);
     }
 
     private void change(boolean connect) {
         if (working || (connect && profile == null)) {
+            return;
+        }
+        if (profile != null && profile.config() == null) {
+            Intent service = new Intent().setClassName(this, getPackageName() + ".MultiVpnService");
+            working = true;
+            renderControls();
+            try {
+                if (connect) startForegroundService(service);
+                else startService(service.setAction(MultiVpnService.STOP));
+                feedback.setText(connect ? "Starting the device VPN…" : "Stopping the device VPN…");
+                NETWORK.execute(() -> {
+                    Counters next = readCounters();
+                    for (int i = 0; i < 30 && next.active() != connect; i++) {
+                        android.os.SystemClock.sleep(100);
+                        next = readCounters();
+                    }
+                    Counters counters = next;
+                    finishWork(() -> {
+                        feedback.setText("");
+                        render(counters);
+                    });
+                });
+            } catch (Exception error) {
+                finishWork(() -> feedback.setText("Could not change the device VPN."));
+            }
             return;
         }
         Config config = connect ? profile.config() : null;
@@ -302,6 +375,18 @@ public final class VpnActivity extends Activity {
     }
 
     private Counters readCounters() {
+        if (profile != null && profile.config() == null) {
+            File state = new File(getFilesDir(), "methods.status");
+            methodStatus = "";
+            if (System.currentTimeMillis() - state.lastModified() < 7000) {
+                try {
+                    methodStatus = new String(new AtomicFile(state).readFully(), StandardCharsets.UTF_8);
+                } catch (IOException ignored) { }
+            }
+            return new Counters(!methodStatus.isEmpty() && !methodStatus.startsWith("Could not"),
+                    methodStatus.startsWith("TCP ") && !methodStatus.startsWith("TCP offline")
+                    && !methodStatus.startsWith("TCP checking"), 0, 0);
+        }
         GoBackend connection = backend(this);
         if (connection.getState(TUNNEL) != Tunnel.State.UP) {
             return new Counters(false, false, 0, 0);
@@ -345,11 +430,13 @@ public final class VpnActivity extends Activity {
     private void render(Counters counters) {
         active = counters.active();
         String state = active ? (counters.handshake() ? "VPN connected" : "Waiting for gateway handshake") : "VPN disconnected";
+        if (active && methodStatus.startsWith("TCP offline")) state = "VPN active · TCP unavailable";
         if (!state.contentEquals(status.getText())) {
             status.setText(state);
         }
         String counts = active ? String.format(Locale.US, "Received %,d bytes  ·  Sent %,d bytes",
                 counters.received(), counters.sent()) : "";
+        if (profile != null && profile.config() == null) counts = methodStatus;
         if (!counts.contentEquals(usage.getText())) {
             usage.setText(counts);
         }
@@ -358,12 +445,13 @@ public final class VpnActivity extends Activity {
 
     private void renderControls() {
         enrollment.setText(profile == null ? "Import a .colt profile from your gateway."
-                : "Profile " + profile.label() + "  ·  All apps");
+                : "Profile " + profile.label() + "  ·  " + profile.methods()
+                + (profile.methods() == 1 ? " method" : " methods") + "  ·  All apps");
         connectButton.setText(active ? "Disconnect VPN" : "Connect VPN");
         connectButton.setEnabled(!working && (active || profile != null));
         importButton.setEnabled(!working && !active);
         testButton.setEnabled(!working && !active && profile != null);
         testHint.setText(active ? "Disconnect COLT to test a fresh handshake."
-                : "Tests the gateway and DNS without changing device routes.");
+                : "Checks each configured method without changing device routes.");
     }
 }

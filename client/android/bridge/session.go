@@ -13,6 +13,7 @@ import (
 	"github.com/irandigitalresistance/colt/internal/disk"
 	"github.com/irandigitalresistance/colt/internal/evidence"
 	"github.com/irandigitalresistance/colt/internal/methodtest"
+	"github.com/irandigitalresistance/colt/internal/multipath"
 	"github.com/irandigitalresistance/colt/internal/profile"
 	"github.com/irandigitalresistance/colt/internal/transfer"
 	"github.com/irandigitalresistance/colt/internal/vpnprofile"
@@ -144,6 +145,19 @@ func (s *Session) Check(experiment string) (string, error) {
 }
 
 func (s *Session) TestVPN(data []byte) (string, error) {
+	if multipath.IsV2(data) {
+		p, err := multipath.Parse(data)
+		if err != nil {
+			return "", err
+		}
+		ctx, finish, err := s.start()
+		if err != nil {
+			return "", err
+		}
+		defer finish()
+		report, err := multipath.TestAll(ctx, p)
+		return report.Text(), err
+	}
 	cfg, err := vpnprofile.ParseCOLT(data)
 	if err != nil {
 		return "", errors.New("import a valid VPN profile before testing")

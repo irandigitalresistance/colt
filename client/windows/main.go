@@ -1,8 +1,7 @@
-// Command COLT provides a native Windows client for a COLT WireGuard gateway.
+// Command COLT provides a native Windows client for COLT VPN profiles.
 package main
 
 import (
-	"context"
 	"errors"
 	"os"
 	"runtime"
@@ -10,8 +9,6 @@ import (
 	"time"
 
 	"github.com/irandigitalresistance/colt/internal/desktopvpn"
-	"github.com/irandigitalresistance/colt/internal/methodtest"
-	"github.com/irandigitalresistance/colt/internal/vpnprofile"
 	"github.com/lxn/walk"
 	"github.com/lxn/walk/declarative"
 )
@@ -19,6 +16,12 @@ import (
 func main() {
 	runtime.LockOSThread()
 	args := os.Args[1:]
+	if len(args) == 2 && args[0] == "--multi-worker" {
+		if runWorker(args[1]) != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	if len(args) > 0 {
 		if args[0] == "--service" {
 			var err error
@@ -69,10 +72,10 @@ func window() error {
 			connect.SetText("Connect VPN")
 		}
 		switch {
-		case !state.Engine:
-			profileLabel.SetText("Install WireGuard for Windows to enable device routing.")
+		case state.Profile && !state.Engine:
+			profileLabel.SetText("Install WireGuard for Windows to use this version 1 profile.")
 		case state.Profile:
-			profileLabel.SetText("Gateway  " + state.Endpoint)
+			profileLabel.SetText(state.Endpoint)
 		default:
 			profileLabel.SetText("Import the .colt profile from your gateway.")
 		}
@@ -113,7 +116,7 @@ func window() error {
 		Layout: declarative.VBox{Margins: declarative.Margins{Left: 26, Top: 24, Right: 26, Bottom: 24}, Spacing: 13},
 		Children: []declarative.Widget{
 			declarative.Label{Text: "COLT", Font: declarative.Font{Family: "Segoe UI", PointSize: 24, Bold: true}},
-			declarative.Label{Text: "Device VPN · WireGuard over UDP"},
+			declarative.Label{Text: "Device VPN · Automatic fallback with multi-method profiles"},
 			declarative.VSpacer{Size: 8},
 			declarative.Label{AssignTo: &stateLabel, Text: "Checking VPN state…", Font: declarative.Font{PointSize: 14, Bold: true}},
 			declarative.Label{AssignTo: &profileLabel},
@@ -131,7 +134,7 @@ func window() error {
 						}
 					}},
 					declarative.PushButton{AssignTo: &testButton, Text: "Test All Methods", OnClicked: func() {
-						do("Testing the gateway and DNS…", testMethods, "Method results")
+						do("Testing every configured method…", testMethods, "Method results")
 					}},
 					declarative.HSpacer{},
 					declarative.PushButton{AssignTo: &connect, Text: "Connect VPN", OnClicked: func() {
@@ -184,9 +187,5 @@ func testMethods() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	cfg, err := vpnprofile.Load(path)
-	if err != nil {
-		return "", errors.New("import a valid VPN profile before testing")
-	}
-	return methodtest.VPN(context.Background(), cfg).Text(), nil
+	return desktopvpn.Test(path)
 }

@@ -39,8 +39,8 @@ cp "$colt_root/go.mod" "$colt_root/go.sum" "$colt_bind_src/"
 cp -R "$colt_root/internal" "$colt_root/methods" "$colt_bind_src/"
 cp -R "$colt_root/client/android/bridge" "$colt_bind_src/client/android/"
 cd "$colt_bind_src/client/android/bridge"
-go test ./...
-gomobile bind -trimpath -ldflags "-s -w" \
+go test -tags with_gvisor,with_quic ./...
+gomobile bind -tags with_gvisor,with_quic -trimpath -ldflags "-s -w" \
     -target android/arm64,android/amd64 -androidapi "$colt_android_api" \
     -javapkg org.irandigitalresistance.colt -o "$colt_root/client/android/app/libs/colt.aar" .
 cd "$colt_root/client/android"

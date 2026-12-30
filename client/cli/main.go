@@ -14,13 +14,14 @@ import (
 	"github.com/irandigitalresistance/colt/internal/evidence"
 	"github.com/irandigitalresistance/colt/internal/experiment"
 	"github.com/irandigitalresistance/colt/internal/methodtest"
+	"github.com/irandigitalresistance/colt/internal/multipath"
 	"github.com/irandigitalresistance/colt/internal/profile"
 	"github.com/irandigitalresistance/colt/internal/transfer"
 	"github.com/irandigitalresistance/colt/internal/vpnprofile"
 	"github.com/irandigitalresistance/colt/methods"
 )
 
-const usage = "colt-client <test-all-methods|check|run|logs|report|matrix|catalog|version> [options]"
+const usage = "colt-client <connect|test-all-methods|check|run|logs|report|matrix|catalog|version> [options]"
 
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -34,6 +35,25 @@ func run(ctx context.Context, args []string) error {
 		return nil
 	}
 	switch args[0] {
+	case "connect":
+		flags := command.Flags("colt-client connect")
+		file := flags.String("profile", "", "private v2 .colt configuration")
+		port := flags.Uint("local-port", 0, "use a local SOCKS5 listener on 127.0.0.1 instead of device routing")
+		if err := command.Parse(flags, args[1:]); err != nil {
+			return err
+		}
+		if *port > 65535 {
+			return errors.New("invalid local port")
+		}
+		data, err := vpnprofile.Read(*file)
+		if err != nil {
+			return errors.New("could not read the .colt profile")
+		}
+		p, err := multipath.Parse(data)
+		if err != nil {
+			return err
+		}
+		return multipath.Connect(ctx, p, uint16(*port), func(s multipath.Selection) { fmt.Println(s.String()) })
 	case "test-all-methods", "check", "run":
 		return client(ctx, args[0], args[1:])
 	case "report":
@@ -86,6 +106,17 @@ func client(ctx context.Context, action string, args []string) error {
 			if sourceErr == nil && targetErr == nil && os.SameFile(source, target) {
 				return errors.New("choose a report file separate from your profile")
 			}
+		}
+		if data, err := vpnprofile.Read(*file); err == nil && multipath.IsV2(data) {
+			p, err := multipath.Parse(data)
+			if err != nil {
+				return err
+			}
+			report, err := multipath.TestAll(ctx, p)
+			if err != nil {
+				return err
+			}
+			return writeTests(*dest, report)
 		}
 		if cfg, err := vpnprofile.LoadCOLT(*file); err == nil {
 			return writeTests(*dest, methodtest.VPN(ctx, cfg))

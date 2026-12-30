@@ -13,7 +13,7 @@ for colt_arch in arm64 amd64; do
         arm64) colt_target=arm64 ;;
         amd64) colt_target=x86_64 ;;
     esac
-    CGO_ENABLED=0 GOOS=darwin GOARCH=$colt_arch go build -trimpath -buildvcs=false \
+    CGO_ENABLED=0 GOOS=darwin GOARCH=$colt_arch go build -tags with_gvisor,with_quic -trimpath -buildvcs=false \
         -o "$colt_stage/helper-$colt_arch" ./client/macos/helper
     xcrun swiftc -O -parse-as-library -target "$colt_target-apple-macosx13.0" \
         -module-name COLT client/macos/app/COLT.swift -o "$colt_stage/app-$colt_arch"

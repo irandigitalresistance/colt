@@ -157,7 +157,7 @@ public final class MainActivity extends Activity {
         top.setPadding(dp(20), dp(15), dp(20), dp(16));
         outer.addView(top);
         top.addView(text("COLT", 30, Color.WHITE, true));
-        top.addView(text("Transfer client", 14, Color.rgb(183, 206, 220), false));
+        top.addView(text("VPN and transfers · " + BuildConfig.VERSION_NAME, 14, Color.rgb(183, 206, 220), false));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -356,7 +356,17 @@ public final class MainActivity extends Activity {
         if (request == OPEN_PROFILE) {
             setBusy(true);
             runWorker(() -> {
-                String imported = session.importProfile(readProfile(uri));
+                byte[] bytes = readProfile(uri);
+                if (VpnActivity.isVpnProfile(bytes)) {
+                    // Forward the selected document to the VPN process without replacing the transfer profile.
+                    post(() -> {
+                        setBusy(false);
+                        startActivity(new Intent(this, VpnActivity.class).setData(uri)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                    });
+                    return;
+                }
+                String imported = session.importProfile(bytes);
                 post(() -> {
                     resetTransfer();
                     showProfile(imported);

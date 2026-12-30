@@ -40,7 +40,7 @@ public final class VpnTestActivity extends Activity {
         results.setTextSize(16);
         results.setTextIsSelectable(true);
         results.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        results.setText("Testing the gateway and DNS…");
+        results.setText("Testing every configured method…");
         results.setPadding(0, 0, 0, gap);
         column.addView(results);
         copy = new Button(this);

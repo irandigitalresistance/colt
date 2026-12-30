@@ -4,7 +4,6 @@
 package main
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,7 +18,6 @@ import (
 
 	"github.com/irandigitalresistance/colt/internal/desktopvpn"
 	"github.com/irandigitalresistance/colt/internal/disk"
-	"github.com/irandigitalresistance/colt/internal/methodtest"
 	"github.com/irandigitalresistance/colt/internal/vpnprofile"
 )
 
@@ -38,6 +36,12 @@ func main() {
 }
 
 func run(args []string) error {
+	if len(args) == 2 && args[0] == "--multi-worker" && os.Geteuid() == 0 {
+		if err := ownedDir(runtimeDir, 0755); err != nil {
+			return err
+		}
+		return desktopvpn.Worker(runtimeDir, args[1])
+	}
 	if len(args) == 1 && args[0] == "test-all-methods" {
 		if active() {
 			return errors.New("disconnect COLT before testing a fresh handshake")
@@ -46,11 +50,11 @@ func run(args []string) error {
 		if err != nil {
 			return err
 		}
-		cfg, err := vpnprofile.Load(path)
+		report, err := desktopvpn.Test(path)
 		if err != nil {
-			return errors.New("import a valid VPN profile before testing")
+			return err
 		}
-		fmt.Println(methodtest.VPN(context.Background(), cfg).Text())
+		fmt.Println(report)
 		return nil
 	}
 	if len(args) == 1 && args[0] == "status" {
@@ -64,15 +68,11 @@ func run(args []string) error {
 		if active() {
 			return errors.New("disconnect the COLT VPN before changing its profile")
 		}
-		config, err := vpnprofile.LoadCOLT(args[1])
-		if err != nil {
-			return err
-		}
 		path, err := desktopvpn.ProfilePath()
 		if err != nil {
 			return err
 		}
-		return desktopvpn.Store(path, config)
+		return desktopvpn.Import(path, args[1])
 	}
 	if (len(args) == 2 && args[0] == "connect") || (len(args) == 1 && args[0] == "disconnect") {
 		return change(args)
@@ -86,10 +86,7 @@ func status() (desktopvpn.State, error) {
 	if err != nil {
 		return out, err
 	}
-	config, err := vpnprofile.Load(path)
-	if err == nil {
-		out.Profile, out.Endpoint = true, config.Endpoint
-	}
+	desktopvpn.Describe(&out, path, runtimeDir)
 	return out, nil
 }
 
@@ -111,6 +108,9 @@ func wireGuardBin() string {
 }
 
 func active() bool {
+	if desktopvpn.Current(runtimeDir) != "" {
+		return true
+	}
 	data, err := os.ReadFile(filepath.Join(runtimeDir, "interface"))
 	if err != nil || !utunName.MatchString(strings.TrimSpace(string(data))) {
 		return false
@@ -123,10 +123,6 @@ func change(args []string) error {
 	if os.Geteuid() != 0 {
 		return errors.New("macOS administrator approval is required for VPN routing")
 	}
-	bin := wireGuardBin()
-	if bin == "" {
-		return errors.New("install WireGuard tools with Homebrew before connecting")
-	}
 	if err := ownedDir(privateDir, 0700); err != nil {
 		return err
 	}
@@ -138,6 +134,21 @@ func change(args []string) error {
 		return err
 	}
 	defer unlock()
+	if args[0] == "disconnect" && desktopvpn.Current(runtimeDir) != "" {
+		return desktopvpn.Stop(runtimeDir)
+	}
+	if args[0] == "connect" {
+		if active() {
+			return errors.New("disconnect the current tunnel first")
+		}
+		if _, ok := desktopvpn.Multi(args[1]); ok {
+			return desktopvpn.Launch(runtimeDir, args[1])
+		}
+	}
+	bin := wireGuardBin()
+	if bin == "" {
+		return errors.New("install WireGuard tools with Homebrew before connecting")
+	}
 	rootProfile := filepath.Join(privateDir, desktopvpn.Tunnel+".conf")
 	marker := filepath.Join(runtimeDir, "interface")
 	if args[0] == "disconnect" {

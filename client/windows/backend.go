@@ -51,9 +51,7 @@ func status() (desktopvpn.State, error) {
 	if err != nil {
 		return state, err
 	}
-	if cfg, err := vpnprofile.Load(path); err == nil {
-		state.Profile, state.Endpoint = true, cfg.Endpoint
-	}
+	desktopvpn.Describe(&state, path, filepath.Join(base, "COLTMethodStatus"))
 	return state, nil
 }
 
@@ -65,15 +63,11 @@ func importProfile(source string) error {
 	if active {
 		return errors.New("disconnect the COLT VPN before changing its profile")
 	}
-	c, err := vpnprofile.LoadCOLT(source)
-	if err != nil {
-		return err
-	}
 	path, err := localProfilePath()
 	if err != nil {
 		return err
 	}
-	return desktopvpn.Store(path, c)
+	return desktopvpn.Import(path, source)
 }
 
 func getService(access uint32) (*mgr.Service, error) {
@@ -94,6 +88,9 @@ func getService(access uint32) (*mgr.Service, error) {
 }
 
 func tunnelActive() (bool, error) {
+	if base, err := programFiles(); err == nil && desktopvpn.Current(filepath.Join(base, "COLTMethodStatus")) != "" {
+		return true, nil
+	}
 	service, err := getService(windows.SERVICE_QUERY_STATUS)
 	if err != nil || service == nil {
 		return false, err
@@ -128,6 +125,25 @@ func changeService(action, imported string) error {
 	}
 	defer windows.CloseHandle(lock)
 
+	statusDir := filepath.Join(base, "COLTMethodStatus")
+	if action == "disconnect" && desktopvpn.Current(statusDir) != "" {
+		return desktopvpn.Stop(statusDir)
+	}
+	if action == "connect" {
+		if _, ok := desktopvpn.Multi(imported); ok {
+			if active, err := tunnelActive(); err != nil || active {
+				return errors.New("disconnect the current tunnel first")
+			}
+			if err := os.Mkdir(statusDir, 0755); err != nil && !os.IsExist(err) {
+				return err
+			}
+			attrs, err := windows.GetFileAttributes(windows.StringToUTF16Ptr(statusDir))
+			if err != nil || attrs&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+				return errors.New("invalid COLT status directory")
+			}
+			return desktopvpn.Launch(statusDir, imported)
+		}
+	}
 	service, err := getService(windows.SERVICE_QUERY_STATUS | windows.SERVICE_QUERY_CONFIG)
 	if err != nil {
 		return err
@@ -282,4 +298,15 @@ type shellExecuteInfo struct {
 	hotkey     uint32
 	icon       windows.Handle
 	process    windows.Handle
+}
+
+func runWorker(path string) error {
+	if !windows.GetCurrentProcessToken().IsElevated() {
+		return errors.New("administrator approval required")
+	}
+	base, err := programFiles()
+	if err != nil {
+		return err
+	}
+	return desktopvpn.Worker(filepath.Join(base, "COLTMethodStatus"), path)
 }

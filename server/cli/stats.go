@@ -19,7 +19,7 @@ import (
 func stats(ctx context.Context, args []string) error {
 	flags := command.Flags("colt-server stats")
 	root := flags.String("state", "", "private server state directory")
-	vpnMode := flags.Bool("vpn", false, "show WireGuard gateway metrics")
+	vpnMode := flags.Bool("vpn", false, "show VPN gateway metrics")
 	watch := flags.Bool("watch", false, "show fresh snapshots as the server runs")
 	interval := flags.Duration("interval", time.Second, "refresh interval")
 	jsonOutput := flags.Bool("json", false, "write one JSON object per snapshot")
@@ -33,6 +33,11 @@ func stats(ctx context.Context, args []string) error {
 		if *root == "" {
 			*root = vpn.DefaultState
 		}
+		if vpn.IsMulti(*root) {
+			return watchStats(ctx, *watch, *jsonOutput, *interval,
+				func() (vpn.MultiSnapshot, error) { return vpn.ReadMultiStats(*root) },
+				func(s vpn.MultiSnapshot) (time.Time, string) { return s.UpdatedAt, s.State }, printMulti)
+		}
 		return watchStats(ctx, *watch, *jsonOutput, *interval,
 			func() (vpn.Snapshot, error) { return vpn.ReadStats(*root) },
 			func(s vpn.Snapshot) (time.Time, string) { return s.UpdatedAt, s.State }, printVPN)
@@ -43,6 +48,23 @@ func stats(ctx context.Context, args []string) error {
 	return watchStats(ctx, *watch, *jsonOutput, *interval,
 		func() (transfer.ServerStats, error) { return transfer.ReadServerStats(*root) },
 		func(s transfer.ServerStats) (time.Time, string) { return s.UpdatedAt, s.State }, printStats)
+}
+
+func printMulti(s vpn.MultiSnapshot) error {
+	fmt.Printf("\nCOLT VPN  %s  %s\n", s.State, s.UpdatedAt.Local().Format(time.RFC3339))
+	table := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(table, "CLIENT\tMETHOD\tTCP CHECKS\tUDP CHECKS\tTCP FLOWS\tUDP FLOWS")
+	var clients []string
+	for label := range s.Clients {
+		clients = append(clients, label)
+	}
+	sort.Strings(clients)
+	for _, label := range clients {
+		for _, row := range s.Clients[label] {
+			fmt.Fprintf(table, "%s\t%s\t%d\t%d\t%d\t%d\n", label, row.Method, row.StreamChecks, row.PacketChecks, row.Streams, row.Packets)
+		}
+	}
+	return table.Flush()
 }
 
 func watchStats[T any](ctx context.Context, watch, jsonOutput bool, interval time.Duration,
