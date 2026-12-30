@@ -5,6 +5,11 @@ colt_root=$(pwd)
 colt_mobile_version=v0.0.0-20261210021432-8278c22f72ca
 colt_android_api=26
 colt_ndk_version=28.2.13676358
+colt_android_task=:app:assembleDebug
+if test "${1:-}" = --release; then
+    colt_android_task=:app:assembleRelease
+    shift
+fi
 if test -z "${ANDROID_HOME:-}"; then
     if test -d "$HOME/Library/Android/sdk"; then
         ANDROID_HOME="$HOME/Library/Android/sdk"
@@ -39,4 +44,4 @@ gomobile bind -trimpath -ldflags "-s -w" \
     -target android/arm64,android/amd64 -androidapi "$colt_android_api" \
     -javapkg org.irandigitalresistance.colt -o "$colt_root/client/android/app/libs/colt.aar" .
 cd "$colt_root/client/android"
-./gradlew --no-daemon :app:assembleDebug "$@"
+./gradlew --no-daemon "$colt_android_task" "$@"

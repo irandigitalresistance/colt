@@ -6,11 +6,11 @@ colt_output="$colt_root/build/clients/windows"
 mkdir -p "$colt_root/.work" "$colt_output"
 colt_stage=$(mktemp -d "$colt_root/.work/windows-build.XXXXXX")
 trap 'rm -rf "$colt_stage"' EXIT
-cp backend.go main.go go.mod go.sum COLT.exe.manifest "$colt_stage/"
+cp backend.go main.go go.mod go.sum COLT.exe.manifest versioninfo.json "$colt_stage/"
 cd "$colt_stage"
+go run github.com/josephspurrier/goversioninfo/cmd/goversioninfo@v1.7.0 \
+    -platform-specific -manifest COLT.exe.manifest versioninfo.json
 for colt_arch in amd64 arm64; do
-    go run github.com/akavel/rsrc@v0.10.2 -arch "$colt_arch" -manifest COLT.exe.manifest \
-        -o "colt_manifest_$colt_arch.syso"
     GOOS=windows GOARCH=$colt_arch CGO_ENABLED=0 go build -trimpath -buildvcs=false \
         -ldflags="-H=windowsgui -s -w" -o "$colt_output/COLT-Windows-$colt_arch.exe" .
     printf '%s\n' "$colt_output/COLT-Windows-$colt_arch.exe"
