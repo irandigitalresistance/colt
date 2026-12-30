@@ -49,7 +49,9 @@ public final class VpnActivity extends Activity {
     private static final ExecutorService NETWORK = Executors.newSingleThreadExecutor();
     private static final Tunnel TUNNEL = new Tunnel() {
         @Override public String getName() { return "COLT-VPN"; }
-        @Override public void onStateChange(State state) { }
+        @Override public void onStateChange(State state) {
+            if (state == State.DOWN) LegacyObserver.stop();
+        }
     };
     private static GoBackend backend;
 
@@ -67,9 +69,11 @@ public final class VpnActivity extends Activity {
     private Button connectButton;
     private Button testButton;
     private TextView testHint;
+    private DiagnosticShare diagnostics;
 
     private record Profile(String label, Config config, int methods) { }
     private volatile String methodStatus = "";
+    private volatile boolean possibleStall;
     private record Counters(boolean active, boolean handshake, long received, long sent) { }
 
     private static GoBackend backend(Context context) {
@@ -142,6 +146,7 @@ public final class VpnActivity extends Activity {
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         enrollment = addText(column, "", 15, 10);
         usage = addText(column, "", 15, 16);
+        diagnostics = new DiagnosticShare(this, column);
 
         connectButton = new Button(this);
         connectButton.setAllCaps(false);
@@ -202,7 +207,9 @@ public final class VpnActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (diagnostics.result(request, result, data)) return;
         if (result != RESULT_OK) {
+            if (request == VPN_PERMISSION) Live.record("service", "state", "denied");
             return;
         }
         if (request == VPN_PERMISSION) {
@@ -264,7 +271,7 @@ public final class VpnActivity extends Activity {
         return output.toByteArray();
     }
 
-    private static JSONObject profileJson(byte[] bytes) throws Exception {
+    static JSONObject profileJson(byte[] bytes) throws Exception {
         String source = new String(bytes, StandardCharsets.UTF_8);
         if (source.startsWith("\uFEFF")) {
             source = source.substring(1);
@@ -329,6 +336,8 @@ public final class VpnActivity extends Activity {
         if (working || (connect && profile == null)) {
             return;
         }
+        Live.record("service", "state", connect ? "requested" : "stopping",
+                "profile", profile != null && profile.config() == null ? 2 : 1);
         if (profile != null && profile.config() == null) {
             Intent service = new Intent().setClassName(this, getPackageName() + ".MultiVpnService");
             working = true;
@@ -350,6 +359,7 @@ public final class VpnActivity extends Activity {
                     });
                 });
             } catch (Exception error) {
+                Live.record("service", "state", "failed", "profile", 2);
                 finishWork(() -> feedback.setText("Could not change the device VPN."));
             }
             return;
@@ -361,12 +371,15 @@ public final class VpnActivity extends Activity {
         NETWORK.execute(() -> {
             try {
                 backend(this).setState(TUNNEL, connect ? Tunnel.State.UP : Tunnel.State.DOWN, config);
+                if (connect) LegacyObserver.start(this, backend(this), TUNNEL);
+                else LegacyObserver.stop();
                 Counters counters = readCounters();
                 finishWork(() -> {
                     feedback.setText("");
                     render(counters);
                 });
             } catch (Exception error) {
+                Live.record("service", "state", "failed", "profile", 1);
                 finishWork(() -> feedback.setText(connect
                         ? "Could not start the VPN. Check the profile and Android VPN permission."
                         : "Could not stop the VPN. You can also disconnect from Android VPN settings."));
@@ -378,6 +391,8 @@ public final class VpnActivity extends Activity {
         if (profile != null && profile.config() == null) {
             File state = new File(getFilesDir(), "methods.status");
             methodStatus = "";
+            long age = System.currentTimeMillis() - new File(getCacheDir(), "vpn-stall").lastModified();
+            possibleStall = age >= 0 && age < 10_000;
             if (System.currentTimeMillis() - state.lastModified() < 7000) {
                 try {
                     methodStatus = new String(new AtomicFile(state).readFully(), StandardCharsets.UTF_8);
@@ -429,8 +444,10 @@ public final class VpnActivity extends Activity {
 
     private void render(Counters counters) {
         active = counters.active();
-        String state = active ? (counters.handshake() ? "VPN connected" : "Waiting for gateway handshake") : "VPN disconnected";
+        String state = active ? (counters.handshake() ? "VPN active · Internet unverified" : "Checking gateway…") : "VPN disconnected";
         if (active && methodStatus.startsWith("TCP offline")) state = "VPN active · TCP unavailable";
+        else if (active && methodStatus.endsWith("UDP offline")) state = "VPN active · UDP unavailable";
+        else if (active && possibleStall) state = "VPN active · Traffic may be stalled";
         if (!state.contentEquals(status.getText())) {
             status.setText(state);
         }
@@ -452,6 +469,6 @@ public final class VpnActivity extends Activity {
         importButton.setEnabled(!working && !active);
         testButton.setEnabled(!working && !active && profile != null);
         testHint.setText(active ? "Disconnect COLT to test a fresh handshake."
-                : "Checks each configured method without changing device routes.");
+                : "Checks each method without changing device routes. Choose Network report after the test to review or save details.");
     }
 }

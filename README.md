@@ -32,6 +32,26 @@ The Android **0.0.22** release only accepts version 1 VPN files. For a multi-met
 
 If the picker opens on an empty **Recent** screen, use its menu to open **Downloads**. Import works offline. A successful import confirms the app can read the file. The connection test checks whether the gateway responds on your network. Share results privately and keep the profile itself out of screenshots and reports.
 
+### Live VPN diagnostics on Android 0.0.25
+
+When your internet stops working, keep COLT connected, open COLT, press Export VPN Diagnostics, and share the generated file with me.
+
+[What the ZIP contains, offline saving, privacy and limitations](docs/live-diagnostics.md) · [Verification results](docs/live-diagnostics-verification.md)
+
+### Save network details with an Android VPN test
+
+In Android **0.0.24**, open **Device VPN** and tap **Test All Methods** while disconnected. After the test, **Copy results** copies only the method log. To share the network context as well, choose **Network report** → **Review ZIP** → **Save ZIP**. Review the JSON first. Send only `COLT-network.zip` privately, and keep the original `.colt` file to yourself. The separate transfer screen exports a different report.
+
+The report contains a random session ID, UTC date, app and profile versions, elapsed times, individual method results, and separate TCP and UDP checks for multi-method profiles. Android supplies the connection type, changes during testing, default IP routes, DNS counts, Private DNS mode, MTU, metering, roaming and link speed estimates where available. Speeds are estimates. On mobile networks, you can remove carrier and network code details. The operator catalog covers 51 providers and uses [published mobile network codes](https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.1260-2023-OAS-PDF-E.pdf#page=9) where available.
+
+You decide whether to add any of the following details.
+
+- **Look up ISP** makes an optional HTTPS request to [ipwho.is](https://ipwhois.io/documentation). The service sees your public address. COLT keeps the network number (ASN) and whether the country estimate matches Iran. A shared exit can belong to a different provider. You can remove this result.
+- **Check gateway** sends three pings to the gateway in a version 2 profile. The report includes reply times and TTL values. The return hop count assumes a starting TTL of 64, 128 or 255. No intermediate routers are identified. Missing replies leave the hop count unknown.
+- **Your provider** and **Region or province** are optional. A provider, area and date together may identify a participant. If the connection changed, repeat the test on one network.
+
+No IP addresses, Wi-Fi names, subscriber identifiers, device identifiers, keys or browsing data are exported. There is no automatic upload. The optional [simulator review tool](https://github.com/irandigitalresistance/iran-censorship-simulator) can import the single `report.json` in the ZIP with a build supporting `colt-diagnostics/v1`. The app works independently.
+
 ## Test All Methods
 
 Import the VPN `.colt` profile, then choose **Test All Methods** on macOS, Windows, or Android’s **Device VPN** screen. Disconnect COLT first so the gateway sees only one session for this peer. The test uses an in-memory tunnel and leaves your device routes in place.

@@ -6,6 +6,7 @@ type Device interface {
 	ProtectSocket(fd int) bool
 	OpenDevice(dns string) (int, error)
 	ActiveMethods(value string)
+	Diagnostic(value string)
 }
 
 func (s *Session) RunDevice(data []byte, device Device) error {

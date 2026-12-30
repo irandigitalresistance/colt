@@ -25,6 +25,7 @@ type Client struct {
 	p      Profile
 	box    *box.Box
 	cancel context.CancelFunc
+	live   *liveStats
 }
 
 func open(ctx context.Context, p Profile, in obj) (*Client, error) {
@@ -32,12 +33,13 @@ func open(ctx context.Context, p Profile, in obj) (*Client, error) {
 		return nil, err
 	}
 	sub, cancel := context.WithCancel(ctx)
+	live, _ := ctx.Value(observerKey{}).(*liveStats)
 	b, e := startBox(sub, p.clientOptions(in), nil)
 	if e != nil {
 		cancel()
 		return nil, e
 	}
-	return &Client{p, b, cancel}, nil
+	return &Client{p: p, box: b, cancel: cancel, live: live}, nil
 }
 
 func (c *Client) Close() error { c.cancel(); return c.box.Close() }
@@ -141,6 +143,7 @@ func TestAll(ctx context.Context, p Profile) (methodtest.Report, error) {
 		spec, _ := find(r.ID)
 		var details []string
 		for _, n := range spec.networks() {
+			began := time.Now()
 			sub, cancel := context.WithTimeout(ctx, 4*time.Second)
 			err := probe.check(sub, r.ID, n)
 			status := "verified"
@@ -156,6 +159,9 @@ func TestAll(ctx context.Context, p Profile) (methodtest.Report, error) {
 				}
 			}
 			cancel()
+			result.Payloads = append(result.Payloads, methodtest.Payload{
+				Network: n, Outcome: strings.ReplaceAll(status, " ", "-"), Millis: time.Since(began).Milliseconds(),
+			})
 			details = append(details, strings.ToUpper(n)+" "+status)
 		}
 		if c == nil {

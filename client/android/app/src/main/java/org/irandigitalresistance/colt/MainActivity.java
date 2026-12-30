@@ -88,6 +88,8 @@ public final class MainActivity extends Activity {
     private RadioButton upload;
     private ProgressBar progress;
 
+    private DiagnosticShare diagnostics;
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         saved = getSharedPreferences("transfer", MODE_PRIVATE);
@@ -171,6 +173,7 @@ public final class MainActivity extends Activity {
         vpn.addView(text("Route this phone through a COLT gateway.", 15, TEXT, false));
         vpn.addView(button("Open device VPN", true,
                 () -> startActivity(new Intent(this, VpnActivity.class))));
+        diagnostics = new DiagnosticShare(this, vpn);
 
         LinearLayout connection = card(body, "Transfer server");
         profile = text("Import a .colt profile from your server.", 15, TEXT, false);
@@ -266,7 +269,7 @@ public final class MainActivity extends Activity {
         parent.addView(card, placement);
         TextView heading = text(title, 19, NAVY, true);
         heading.setPadding(0, 0, 0, dp(6));
-        heading.setAccessibilityHeading(true);
+        if (Build.VERSION.SDK_INT >= 28) heading.setAccessibilityHeading(true);
         card.addView(heading);
         return card;
     }
@@ -349,6 +352,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (diagnostics.result(request, result, data)) return;
         if (result != RESULT_OK || data == null || data.getData() == null) {
             return;
         }
@@ -583,7 +587,7 @@ public final class MainActivity extends Activity {
         input.selectAll();
         LinearLayout body = vertical();
         body.setPadding(dp(24), dp(8), dp(24), 0);
-        body.addView(text("Maximum retained event data in MB.", 15, TEXT, false));
+        body.addView(text("Limit in MB for VPN diagnostics including the share copy. Transfer logs have a separate allowance of the same size.", 15, TEXT, false));
         body.addView(input);
         AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Rolling log limit")
                 .setView(body).setNegativeButton("Cancel", null).setPositiveButton("Save", null).create();
@@ -601,6 +605,8 @@ public final class MainActivity extends Activity {
             dialog.dismiss();
             runWorker(() -> {
                 String updated = session.setLogLimitMB(amount);
+                DiagnosticShare.clean(this, System.currentTimeMillis(), Live.limit());
+                Live.record("app", "state", "foreground");
                 post(() -> showLogStatus(updated));
             }, error -> status.setText("Could not update the rolling log limit."));
         }));

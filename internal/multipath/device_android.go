@@ -22,16 +22,20 @@ type Phone interface {
 	ProtectSocket(fd int) bool
 	OpenDevice(dns string) (int, error)
 	ActiveMethods(value string)
+	Diagnostic(value string)
 }
 
 func ConnectPhone(ctx context.Context, p Profile, phone Phone) error {
 	platform := &androidPlatform{phone: phone, dns: p.DNS.String()}
 	ctx = service.ContextWith[adapter.PlatformInterface](ctx, platform)
+	ctx = WithDiagnostics(ctx, phone.Diagnostic)
+	platform.stats, _ = ctx.Value(observerKey{}).(*liveStats)
 	return Connect(ctx, p, 0, func(s Selection) { phone.ActiveMethods(s.String()) })
 }
 
 type androidPlatform struct {
 	phone Phone
+	stats *liveStats
 	dns   string
 }
 
@@ -58,6 +62,9 @@ func (a *androidPlatform) OpenInterface(o *tun.Options, _ option.TunPlatformOpti
 	t, err := tun.New(*o)
 	if err != nil {
 		unix.Close(dup)
+	}
+	if err == nil && a.stats != nil {
+		return wrapAndroidTun(t, a.stats), nil
 	}
 	return t, err
 }

@@ -76,6 +76,17 @@ func TestAllDoesNotHideFailure(t *testing.T) {
 		if report.Results[i].Method != r.ID || bytes.Contains(data, []byte(r.Secret)) {
 			t.Fatal("incorrect or unsafe result")
 		}
+		spec, _ := find(r.ID)
+		row := report.Results[i]
+		if len(row.Payloads) != len(spec.networks()) {
+			t.Fatalf("missing payload observations for %s", r.ID)
+		}
+		for j, item := range row.Payloads {
+			if item.Network != spec.networks()[j] || item.Millis < 0 || item.Millis > row.Millis ||
+				(item.Outcome == "verified") != (row.Outcome == "passed") {
+				t.Fatalf("unexpected payload result for %s: %+v", r.ID, item)
+			}
+		}
 	}
 	if bytes.Contains(data, []byte("127.0.0.1")) {
 		t.Fatal("reported a private endpoint")

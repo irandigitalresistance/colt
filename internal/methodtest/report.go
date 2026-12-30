@@ -7,11 +7,19 @@ import (
 	"time"
 )
 
-type Result struct {
-	Method  string `json:"method"`
+// A payload is checked independently of the connection's outer transport.
+type Payload struct {
+	Network string `json:"network"`
 	Outcome string `json:"outcome"`
 	Millis  int64  `json:"elapsed_ms"`
-	Detail  string `json:"detail,omitempty"`
+}
+
+type Result struct {
+	Method   string    `json:"method"`
+	Outcome  string    `json:"outcome"`
+	Millis   int64     `json:"elapsed_ms"`
+	Detail   string    `json:"detail,omitempty"`
+	Payloads []Payload `json:"payloads,omitempty"`
 }
 
 // Only fixed labels and sanitized descriptions belong in a shareable report.
@@ -44,7 +52,7 @@ func (r *Report) record(label string, start time.Time, failure string) {
 	if failure != "" {
 		outcome = "failed"
 	}
-	r.Add(Result{label, outcome, time.Since(start).Milliseconds(), failure})
+	r.Add(Result{Method: label, Outcome: outcome, Millis: time.Since(start).Milliseconds(), Detail: failure})
 }
 
 func (r *Report) skip(label, detail string) {

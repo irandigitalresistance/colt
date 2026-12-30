@@ -144,30 +144,44 @@ func (s *Session) Check(experiment string) (string, error) {
 	return encode(check)
 }
 
-func (s *Session) TestVPN(data []byte) (string, error) {
-	if multipath.IsV2(data) {
-		p, err := multipath.Parse(data)
-		if err != nil {
-			return "", err
-		}
-		ctx, finish, err := s.start()
-		if err != nil {
-			return "", err
-		}
-		defer finish()
-		report, err := multipath.TestAll(ctx, p)
-		return report.Text(), err
-	}
-	cfg, err := vpnprofile.ParseCOLT(data)
-	if err != nil {
-		return "", errors.New("import a valid VPN profile before testing")
-	}
+// TestVPNDiagnostics runs the tests once. Only the local UI receives display text.
+// The export has separate typed fields and contains no profile or endpoint.
+func (s *Session) TestVPNDiagnostics(data []byte) (string, error) {
 	ctx, finish, err := s.start()
 	if err != nil {
 		return "", err
 	}
 	defer finish()
-	return methodtest.VPN(ctx, cfg).Text(), nil
+	if multipath.IsV2(data) {
+		p, err := multipath.Parse(data)
+		if err != nil {
+			return "", err
+		}
+		report, err := multipath.TestAll(ctx, p)
+		if err != nil {
+			return "", err
+		}
+		return vpnResults(report, 2)
+	}
+	cfg, err := vpnprofile.ParseCOLT(data)
+	if err != nil {
+		return "", errors.New("import a valid VPN profile before testing")
+	}
+	return vpnResults(methodtest.VPN(ctx, cfg), 1)
+}
+
+func vpnResults(report methodtest.Report, version int) (string, error) {
+	text := report.Text()
+	for i := range report.Results {
+		report.Results[i].Detail = ""
+	}
+	return encode(struct {
+		Text     string              `json:"text"`
+		Date     string              `json:"date"`
+		Duration int64               `json:"duration_ms"`
+		Version  int                 `json:"version"`
+		Methods  []methodtest.Result `json:"methods"`
+	}{text, report.Started.UTC().Format(time.DateOnly), time.Since(report.Started).Milliseconds(), version, report.Results})
 }
 
 func (s *Session) TestTransfers(experiment string) (string, error) {

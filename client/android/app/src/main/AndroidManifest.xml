@@ -1,18 +1,29 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
 
     <application
+        android:name=".ColtApplication"
         android:allowBackup="false"
         android:icon="@drawable/ic_colt"
         android:label="COLT"
         android:supportsRtl="true"
         android:theme="@style/ColtTheme"
         android:usesCleartextTraffic="false">
-        <activity android:name=".VpnActivity" android:exported="false" android:process=":vpn" />
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.diagnostics" android:grantUriPermissions="true"
+            android:exported="false">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/diagnostic_paths" />
+        </provider>
+        <activity android:name=".VpnActivity" android:exported="false" android:process=":vpn"
+            android:configChanges="keyboardHidden|orientation|screenSize" />
+        <!-- Android grants systemExempted eligibility to approved VPN apps.
+             The lint check only recognizes the separate alarm-app eligibility path. -->
         <service android:name=".MultiVpnService" android:exported="false"
+            tools:ignore="ForegroundServicePermission"
             android:permission="android.permission.BIND_VPN_SERVICE"
             android:process=":methods" android:foregroundServiceType="systemExempted">
             <intent-filter><action android:name="android.net.VpnService" /></intent-filter>
@@ -20,8 +31,7 @@
         </service>
         <!-- Keep the Go diagnostics bridge separate from WireGuard's Android backend. -->
         <activity android:name=".VpnTestActivity" android:exported="false"
-            android:configChanges="keyboardHidden|orientation|screenSize"
-            android:theme="@android:style/Theme.Material.Light.Dialog.Alert" />
+            android:configChanges="keyboardHidden|orientation|screenSize" />
         <service android:name="com.wireguard.android.backend.GoBackend$VpnService" android:process=":vpn">
             <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON" android:value="false" />
         </service>

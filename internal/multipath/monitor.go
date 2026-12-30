@@ -63,16 +63,21 @@ func (c *Client) monitor(ctx context.Context, update func(Selection)) error {
 		case <-ctx.Done():
 			return nil
 		case change := <-changes:
+			previous := active.TCP
 			if change.network == "tcp" {
 				if err := c.selectRoute("stream", change.id); err != nil {
 					return err
 				}
 				active.TCP = change.id
 			} else {
+				previous = active.UDP
 				if err := c.selectRoute("packet", change.id); err != nil {
 					return err
 				}
 				active.UDP = change.id
+			}
+			if c.live != nil {
+				c.live.selection(change.network, previous, change.id)
 			}
 			if active.TCP != "" && active.UDP != "" && update != nil {
 				update(active)
@@ -109,7 +114,12 @@ func (c *Client) healthy(ctx context.Context, n, current string) string {
 	probe := func(id string, timeout time.Duration) bool {
 		sub, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
-		return c.check(sub, id, n) == nil
+		begin := time.Now()
+		err := c.check(sub, id, n)
+		if c.live != nil && ctx.Err() == nil {
+			c.live.check(n, id, current, time.Since(begin), outcome(err, sub.Err()))
+		}
+		return err == nil
 	}
 	ids := c.p.alternatives(n, current)
 	// Check a standby concurrently with the live route so a timeout on

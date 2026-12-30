@@ -31,9 +31,15 @@ public final class MultiVpnService extends VpnService implements Device {
     private volatile boolean stopping;
     private AtomicFile state;
     private ParcelFileDescriptor device;
+    private AndroidSignals signals;
+    private volatile String selection = "";
+    private volatile boolean established;
+
+    @Override public void diagnostic(String message) { Live.fromEngine(message); }
 
     @Override public int onStartCommand(Intent intent, int flags, int id) {
         if (intent != null && STOP.equals(intent.getAction())) {
+            Live.record("service", "state", "stopping", "profile", 2);
             shutdown();
             stopSelf();
             return START_NOT_STICKY;
@@ -44,10 +50,22 @@ public final class MultiVpnService extends VpnService implements Device {
         notifications.createNotificationChannel(new NotificationChannel(CHANNEL, "COLT VPN",
                 NotificationManager.IMPORTANCE_LOW));
         startForeground(23, notice("Testing available methods…"));
+        Live.record("service", "profile", 2, "state", "starting", "foreground", true);
+        signals = new AndroidSignals(this);
         activeMethods("Checking methods…");
         timer.post(new Runnable() {
+            int ticks;
             @Override public void run() {
                 if (!stopping) {
+                    if (++ticks % 15 == 0) {
+                        Live.record("service", "state", established ? "running" : "starting", "profile", 2,
+                                "foreground", true, "mtu", established ? 1280 : null);
+                        String[] pair = selection.split(" ");
+                        if (pair.length == 5 && !"checking".equals(pair[1])) {
+                            Live.record("method", "protocol", "tcp", "method", pair[1], "reason", "snapshot");
+                            Live.record("method", "protocol", "udp", "method", pair[4], "reason", "snapshot");
+                        }
+                    }
                     state.getBaseFile().setLastModified(System.currentTimeMillis());
                     timer.postDelayed(this, 2000);
                 }
@@ -72,6 +90,7 @@ public final class MultiVpnService extends VpnService implements Device {
             byte[] data = VpnActivity.readProfile(input);
             if (!stopping) session.runDevice(data, this);
         } catch (Exception error) {
+            if (!stopping) Live.record("service", "state", "failed", "profile", 2);
             if (!stopping) activeMethods("Could not start the VPN. Check the profile and permissions.");
         } finally {
             shutdown();
@@ -85,6 +104,8 @@ public final class MultiVpnService extends VpnService implements Device {
                 .addAddress("10.252.0.1", 30).addAddress("fd8a:9a18:1234::1", 126)
                 .addRoute("0.0.0.0", 0).addRoute("::", 0).addDnsServer(dns).establish();
         if (device == null) throw new IOException("VPN permission required");
+        established = true;
+        Live.record("service", "state", "running", "profile", 2, "foreground", true, "mtu", 1280);
         return device.getFd();
     }
 
@@ -92,24 +113,31 @@ public final class MultiVpnService extends VpnService implements Device {
 
     @Override public synchronized void activeMethods(String status) {
         if (stopping) return;
+        selection = status;
         FileOutputStream out = null;
         try {
             out = state.startWrite();
             out.write(status.getBytes(StandardCharsets.UTF_8));
             state.finishWrite(out);
-            getSystemService(NotificationManager.class).notify(23, notice(status));
+            NotificationManager notifications = getSystemService(NotificationManager.class);
+            if (notifications.areNotificationsEnabled()) notifications.notify(23, notice(status));
         } catch (IOException ignored) {
             if (out != null) state.failWrite(out);
         }
     }
 
-    @Override public void onRevoke() { shutdown(); stopSelf(); }
+    @Override public void onRevoke() {
+        Live.record("service", "state", "revoked", "profile", 2);
+        shutdown();
+        stopSelf();
+    }
 
     // Android holds a binding for the lifetime of the interface. Close it
     // explicitly before waiting for onDestroy.
     private synchronized void shutdown() {
         if (stopping) return;
         stopping = true;
+        if (signals != null) signals.close();
         timer.removeCallbacksAndMessages(null);
         if (session != null) session.cancel();
         if (device != null) {
@@ -121,6 +149,7 @@ public final class MultiVpnService extends VpnService implements Device {
             } catch (IOException ignored) { state.delete(); }
         }
         stopForeground(STOP_FOREGROUND_REMOVE);
+        Live.record("service", "state", "stopped", "foreground", false, "profile", 2);
     }
 
     @Override public void onDestroy() {

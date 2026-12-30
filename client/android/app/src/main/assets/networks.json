@@ -1,0 +1,706 @@
+{
+  "version": "ir-networks-2026-12-15",
+  "providers": {
+    "mci": {
+      "en": "Hamrah-e Aval (MCI)",
+      "fa": "همراه اول",
+      "access": "mobile",
+      "asns": [
+        "AS197207"
+      ],
+      "aliases": [
+        "MCI",
+        "Mobile Communication Company of Iran",
+        "MCCI"
+      ]
+    },
+    "irancell": {
+      "en": "Irancell",
+      "fa": "ایرانسل",
+      "access": "mobile",
+      "asns": [
+        "AS44244"
+      ],
+      "aliases": [
+        "MTN Irancell",
+        "Iran Cell"
+      ]
+    },
+    "shatel": {
+      "en": "Shatel",
+      "fa": "شاتل",
+      "access": "fixed",
+      "asns": [
+        "AS31549"
+      ],
+      "aliases": [
+        "Aria Shatel",
+        "Rasana"
+      ]
+    },
+    "rightel": {
+      "en": "RighTel",
+      "fa": "رایتل",
+      "access": "mobile",
+      "asns": [
+        "AS57218"
+      ],
+      "aliases": [
+        "Rightel Communication Service Company"
+      ]
+    },
+    "tci": {
+      "en": "Telecommunication Company of Iran (TCI)",
+      "fa": "مخابرات ایران",
+      "access": "fixed",
+      "asns": [
+        "AS58224",
+        "AS51119",
+        "AS51828",
+        "AS58085",
+        "AS59587",
+        "AS59628"
+      ],
+      "aliases": [
+        "TCI",
+        "Iran Telecommunication Company"
+      ]
+    },
+    "pars-online": {
+      "en": "Pars Online",
+      "fa": "پارس آنلاین",
+      "access": "fixed",
+      "asns": [
+        "AS16322"
+      ],
+      "aliases": [
+        "ParsOnline",
+        "Parsan Lin"
+      ]
+    },
+    "asiatech": {
+      "en": "Asiatech",
+      "fa": "آسیاتک",
+      "access": "fixed",
+      "asns": [
+        "AS43754",
+        "AS41689"
+      ],
+      "aliases": [
+        "Asiatech Data Transmission"
+      ]
+    },
+    "shatel-mobile": {
+      "en": "Shatel Mobile",
+      "fa": "شاتل موبایل",
+      "access": "mobile",
+      "asns": [
+        "AS34369"
+      ],
+      "aliases": [
+        "AS-SHATELMOBILE"
+      ]
+    },
+    "mobinnet": {
+      "en": "Mobinnet",
+      "fa": "مبین‌نت",
+      "access": "fixed wireless",
+      "asns": [
+        "AS50810"
+      ],
+      "aliases": [
+        "Mobin Net"
+      ]
+    },
+    "fanap": {
+      "en": "Fanap Telecom",
+      "fa": "فناپ تلکام",
+      "access": "fixed",
+      "asns": [
+        "AS24631",
+        "AS206065"
+      ],
+      "aliases": [
+        "FDI",
+        "Toseh Fanavari Ertebatat Pasargad Arian"
+      ]
+    },
+    "pishgaman": {
+      "en": "Pishgaman",
+      "fa": "پیشگامان",
+      "access": "fixed",
+      "asns": [
+        "AS201540"
+      ],
+      "aliases": [
+        "Pishgaman Toseeh"
+      ]
+    },
+    "andishe": {
+      "en": "Andishe Sabz Khazar",
+      "fa": "اندیشه سبز خزر",
+      "access": "fixed",
+      "asns": [
+        "AS39308"
+      ],
+      "aliases": [
+        "ASK"
+      ]
+    },
+    "respina": {
+      "en": "Respina",
+      "fa": "رسپینا",
+      "access": "fixed",
+      "asns": [
+        "AS42337"
+      ],
+      "aliases": [
+        "Respina Networks"
+      ]
+    },
+    "datak": {
+      "en": "Datak",
+      "fa": "داتک",
+      "access": "fixed",
+      "asns": [
+        "AS25124"
+      ],
+      "aliases": [
+        "Datak Company"
+      ]
+    },
+    "asmanfaraz": {
+      "en": "Asmanfaraz Sepahan",
+      "fa": "آسمان فراز سپاهان",
+      "access": "fixed",
+      "asns": [
+        "AS44375"
+      ],
+      "aliases": [
+        "AISDP"
+      ]
+    },
+    "mabna": {
+      "en": "Mabna Telecom",
+      "fa": "مبنا تلکام",
+      "access": "fixed",
+      "asns": [
+        "AS51074"
+      ],
+      "aliases": [
+        "Mabna"
+      ]
+    },
+    "faranet": {
+      "en": "Faranet",
+      "fa": "فرانت",
+      "access": "fixed",
+      "asns": [
+        "AS49596"
+      ],
+      "aliases": [
+        "Fara Negar Pardaz Noor Khuzestan"
+      ]
+    },
+    "pars-cyberian": {
+      "en": "Pars Cyberian",
+      "fa": "پارس سایبریان",
+      "access": "fixed",
+      "asns": [
+        "AS29077"
+      ],
+      "aliases": [
+        "Moshaverin Parsaye Barin"
+      ]
+    },
+    "neda-saba": {
+      "en": "Neda Gostar Saba",
+      "fa": "ندا گستر صبا",
+      "access": "unclassified",
+      "asns": [
+        "AS39501"
+      ],
+      "aliases": [
+        "NGSAS"
+      ]
+    },
+    "tic": {
+      "en": "Telecommunication Infrastructure Company (TIC)",
+      "fa": "شرکت ارتباطات زیرساخت",
+      "access": "transit",
+      "asns": [
+        "AS48159"
+      ],
+      "aliases": [
+        "TIC"
+      ]
+    },
+    "iran-it": {
+      "en": "Iran Information Technology Company",
+      "fa": "شرکت فناوری اطلاعات ایران",
+      "access": "infrastructure",
+      "asns": [
+        "AS12880"
+      ],
+      "aliases": [
+        "DCI"
+      ]
+    },
+    "ipm": {
+      "en": "Institute for Research in Fundamental Sciences",
+      "fa": "پژوهشگاه دانش‌های بنیادی",
+      "access": "research",
+      "asns": [
+        "AS6736",
+        "AS39200"
+      ],
+      "aliases": [
+        "IRANET",
+        "IRNIC"
+      ]
+    },
+    "tebyan": {
+      "en": "Tebyan",
+      "fa": "تبیان",
+      "access": "infrastructure",
+      "asns": [
+        "AS48434"
+      ],
+      "aliases": [
+        "Tebyan-e-Noor"
+      ]
+    },
+    "afranet": {
+      "en": "Afranet",
+      "fa": "افرانت",
+      "access": "network operator",
+      "asns": [
+        "AS25184"
+      ],
+      "aliases": []
+    },
+    "fanava": {
+      "en": "Fanava Group",
+      "fa": "گروه فناوا",
+      "access": "network operator",
+      "asns": [
+        "AS41881"
+      ],
+      "aliases": []
+    },
+    "azma": {
+      "en": "Farhang Azma",
+      "fa": "فرهنگ آزما",
+      "access": "network operator",
+      "asns": [
+        "AS44889"
+      ],
+      "aliases": []
+    },
+    "sepanta": {
+      "en": "Sepanta",
+      "fa": "سپنتا",
+      "access": "network operator",
+      "asns": [
+        "AS39074"
+      ],
+      "aliases": []
+    },
+    "didehban": {
+      "en": "Didehban Net",
+      "fa": "دیده‌بان نت",
+      "access": "network operator",
+      "asns": [
+        "AS201150"
+      ],
+      "aliases": []
+    },
+    "farahoosh": {
+      "en": "Farahoosh Dena",
+      "fa": "فراهوش دنا",
+      "access": "network operator",
+      "asns": [
+        "AS44208"
+      ],
+      "aliases": []
+    },
+    "shiraz-hamyar": {
+      "en": "Shiraz Hamyar",
+      "fa": "شیراز همیار",
+      "access": "network operator",
+      "asns": [
+        "AS1756"
+      ],
+      "aliases": []
+    },
+    "toloe-rayaneh": {
+      "en": "Toloe Rayaneh Loghman",
+      "fa": "طلوع رایانه لقمان",
+      "access": "organization",
+      "asns": [
+        "AS197343"
+      ],
+      "aliases": []
+    },
+    "padidar": {
+      "en": "Padidar Technology",
+      "fa": "فناوری پدیدار",
+      "access": "network operator",
+      "asns": [
+        "AS198357"
+      ],
+      "aliases": []
+    },
+    "soroush-rasaneh": {
+      "en": "Soroush Rasaneh",
+      "fa": "سروش رسانه",
+      "access": "network operator",
+      "asns": [
+        "AS21341"
+      ],
+      "aliases": []
+    },
+    "pishgaman-ertebatat": {
+      "en": "Pishgaman Toseeh Ertebatat",
+      "fa": "پیشگامان توسعه ارتباطات",
+      "access": "network operator",
+      "asns": [
+        "AS34918",
+        "AS49100"
+      ],
+      "aliases": []
+    },
+    "ahang-rayan": {
+      "en": "Ahang Rayan Malayer",
+      "fa": "آهنگ رایان ملایر",
+      "access": "network operator",
+      "asns": [
+        "AS39466"
+      ],
+      "aliases": []
+    },
+    "sefr-o-yek": {
+      "en": "Sefroyek Pardaz",
+      "fa": "صفر و یک پرداز",
+      "access": "network operator",
+      "asns": [
+        "AS44285"
+      ],
+      "aliases": []
+    },
+    "kish-it": {
+      "en": "Kish IT Group",
+      "fa": "گروه فناوری اطلاعات کیش",
+      "access": "network operator",
+      "asns": [
+        "AS44498"
+      ],
+      "aliases": []
+    },
+    "hamara": {
+      "en": "Hamara System Tabriz",
+      "fa": "همارا سیستم تبریز",
+      "access": "network operator",
+      "asns": [
+        "AS47262"
+      ],
+      "aliases": []
+    },
+    "darya": {
+      "en": "Abr Toseeh Darya",
+      "fa": "ابر توسعه دریا",
+      "access": "hosting",
+      "asns": [
+        "AS48281"
+      ],
+      "aliases": []
+    },
+    "hesabgar": {
+      "en": "Hesabgar Pardaz Gharb",
+      "fa": "حسابگر پرداز غرب",
+      "access": "network operator",
+      "asns": [
+        "AS48359"
+      ],
+      "aliases": []
+    },
+    "asr-enteghal": {
+      "en": "Asr-e Enteghal-e Dadeha",
+      "fa": "عصر انتقال داده‌ها",
+      "access": "network operator",
+      "asns": [
+        "AS49103"
+      ],
+      "aliases": []
+    },
+    "dadeh-gostar-novin": {
+      "en": "Dadeh Gostar Asr Novin",
+      "fa": "داده گستر عصر نوین",
+      "access": "network operator",
+      "asns": [
+        "AS56402"
+      ],
+      "aliases": []
+    },
+    "badr-rayan": {
+      "en": "Badr Rayan Jonoob",
+      "fa": "بدر رایان جنوب",
+      "access": "network operator",
+      "asns": [
+        "AS56503"
+      ],
+      "aliases": []
+    },
+    "mizban-dade": {
+      "en": "Mizban Dade Pasargad",
+      "fa": "میزبان داده پاسارگاد",
+      "access": "hosting",
+      "asns": [
+        "AS58142"
+      ],
+      "aliases": []
+    },
+    "sari-system": {
+      "en": "Sari System Bandarabas",
+      "fa": "ساری سیستم بندرعباس",
+      "access": "network operator",
+      "asns": [
+        "AS59573"
+      ],
+      "aliases": []
+    },
+    "green-web": {
+      "en": "Green Web Samaneh Novin",
+      "fa": "گرین وب سامانه نوین",
+      "access": "hosting",
+      "asns": [
+        "AS61173"
+      ],
+      "aliases": []
+    },
+    "sharif": {
+      "en": "Sharif University of Technology",
+      "fa": "دانشگاه صنعتی شریف",
+      "access": "academic",
+      "asns": [
+        "AS12660"
+      ],
+      "aliases": []
+    },
+    "kharazmi": {
+      "en": "Kharazmi University",
+      "fa": "دانشگاه خوارزمی",
+      "access": "academic",
+      "asns": [
+        "AS202571"
+      ],
+      "aliases": []
+    },
+    "tehran-university": {
+      "en": "University of Tehran",
+      "fa": "دانشگاه تهران",
+      "access": "academic",
+      "asns": [
+        "AS29068"
+      ],
+      "aliases": []
+    },
+    "isfahan-medicine": {
+      "en": "Isfahan University of Medical Sciences",
+      "fa": "دانشگاه علوم پزشکی اصفهان",
+      "access": "academic",
+      "asns": [
+        "AS57563"
+      ],
+      "aliases": []
+    },
+    "ferdowsi": {
+      "en": "Ferdowsi University of Mashhad",
+      "fa": "دانشگاه فردوسی مشهد",
+      "access": "academic",
+      "asns": [
+        "AS61248"
+      ],
+      "aliases": []
+    }
+  },
+  "regions": {
+    "north": {
+      "en": "North",
+      "fa": "شمال"
+    },
+    "central": {
+      "en": "Central",
+      "fa": "مرکز"
+    },
+    "south": {
+      "en": "South",
+      "fa": "جنوب"
+    },
+    "east": {
+      "en": "East",
+      "fa": "شرق"
+    },
+    "west": {
+      "en": "West",
+      "fa": "غرب"
+    }
+  },
+  "provinces": {
+    "ir-00": {
+      "en": "Markazi",
+      "fa": "مرکزی",
+      "region": "central"
+    },
+    "ir-01": {
+      "en": "Gilan",
+      "fa": "گیلان",
+      "region": "north"
+    },
+    "ir-02": {
+      "en": "Mazandaran",
+      "fa": "مازندران",
+      "region": "north"
+    },
+    "ir-03": {
+      "en": "East Azerbaijan",
+      "fa": "آذربایجان شرقی",
+      "region": "north"
+    },
+    "ir-04": {
+      "en": "West Azerbaijan",
+      "fa": "آذربایجان غربی",
+      "region": "west"
+    },
+    "ir-05": {
+      "en": "Kermanshah",
+      "fa": "کرمانشاه",
+      "region": "west"
+    },
+    "ir-06": {
+      "en": "Khuzestan",
+      "fa": "خوزستان",
+      "region": "west"
+    },
+    "ir-07": {
+      "en": "Fars",
+      "fa": "فارس",
+      "region": "south"
+    },
+    "ir-08": {
+      "en": "Kerman",
+      "fa": "کرمان",
+      "region": "south"
+    },
+    "ir-09": {
+      "en": "Razavi Khorasan",
+      "fa": "خراسان رضوی",
+      "region": "east"
+    },
+    "ir-10": {
+      "en": "Isfahan",
+      "fa": "اصفهان",
+      "region": "central"
+    },
+    "ir-11": {
+      "en": "Sistan and Baluchestan",
+      "fa": "سیستان و بلوچستان",
+      "region": "east"
+    },
+    "ir-12": {
+      "en": "Kurdistan",
+      "fa": "کردستان",
+      "region": "west"
+    },
+    "ir-13": {
+      "en": "Hamadan",
+      "fa": "همدان",
+      "region": "west"
+    },
+    "ir-14": {
+      "en": "Chaharmahal and Bakhtiari",
+      "fa": "چهارمحال و بختیاری",
+      "region": "central"
+    },
+    "ir-15": {
+      "en": "Lorestan",
+      "fa": "لرستان",
+      "region": "west"
+    },
+    "ir-16": {
+      "en": "Ilam",
+      "fa": "ایلام",
+      "region": "west"
+    },
+    "ir-17": {
+      "en": "Kohgiluyeh and Boyer-Ahmad",
+      "fa": "کهگیلویه و بویراحمد",
+      "region": "south"
+    },
+    "ir-18": {
+      "en": "Bushehr",
+      "fa": "بوشهر",
+      "region": "south"
+    },
+    "ir-19": {
+      "en": "Zanjan",
+      "fa": "زنجان",
+      "region": "north"
+    },
+    "ir-20": {
+      "en": "Semnan",
+      "fa": "سمنان",
+      "region": "central"
+    },
+    "ir-21": {
+      "en": "Yazd",
+      "fa": "یزد",
+      "region": "central"
+    },
+    "ir-22": {
+      "en": "Hormozgan",
+      "fa": "هرمزگان",
+      "region": "south"
+    },
+    "ir-23": {
+      "en": "Tehran",
+      "fa": "تهران",
+      "region": "central"
+    },
+    "ir-24": {
+      "en": "Ardabil",
+      "fa": "اردبیل",
+      "region": "north"
+    },
+    "ir-25": {
+      "en": "Qom",
+      "fa": "قم",
+      "region": "central"
+    },
+    "ir-26": {
+      "en": "Qazvin",
+      "fa": "قزوین",
+      "region": "north"
+    },
+    "ir-27": {
+      "en": "Golestan",
+      "fa": "گلستان",
+      "region": "north"
+    },
+    "ir-28": {
+      "en": "North Khorasan",
+      "fa": "خراسان شمالی",
+      "region": "east"
+    },
+    "ir-29": {
+      "en": "South Khorasan",
+      "fa": "خراسان جنوبی",
+      "region": "east"
+    },
+    "ir-30": {
+      "en": "Alborz",
+      "fa": "البرز",
+      "region": "central"
+    }
+  }
+}
