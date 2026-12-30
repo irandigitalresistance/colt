@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	Version       = "0.0.21"
+	Version       = "0.0.22"
 	DefaultClient = "client-1"
 )
 

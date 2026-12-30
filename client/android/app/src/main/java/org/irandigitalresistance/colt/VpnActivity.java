@@ -65,6 +65,8 @@ public final class VpnActivity extends Activity {
     private TextView feedback;
     private Button importButton;
     private Button connectButton;
+    private Button testButton;
+    private TextView testHint;
 
     private record Profile(String label, Config config) { }
     private record Counters(boolean active, boolean handshake, long received, long sent) { }
@@ -164,6 +166,16 @@ public final class VpnActivity extends Activity {
             startActivityForResult(intent, PICK_PROFILE);
         });
         column.addView(importButton, new LinearLayout.LayoutParams(-1, dp(52)));
+        testButton = new Button(this);
+        testButton.setText("Test All Methods");
+        testButton.setAllCaps(false);
+        testButton.setOnClickListener(v -> {
+            if (!working && !active && profile != null) {
+                startActivity(new Intent(this, VpnTestActivity.class));
+            }
+        });
+        column.addView(testButton, new LinearLayout.LayoutParams(-1, dp(52)));
+        testHint = addText(column, "", 14, 8);
         feedback = addText(column, "", 15, 12);
         feedback.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
     }
@@ -221,7 +233,7 @@ public final class VpnActivity extends Activity {
         });
     }
 
-    private static byte[] readProfile(InputStream input) throws IOException {
+    static byte[] readProfile(InputStream input) throws IOException {
         if (input == null) {
             throw new IOException("Profile unavailable");
         }
@@ -350,5 +362,8 @@ public final class VpnActivity extends Activity {
         connectButton.setText(active ? "Disconnect VPN" : "Connect VPN");
         connectButton.setEnabled(!working && (active || profile != null));
         importButton.setEnabled(!working && !active);
+        testButton.setEnabled(!working && !active && profile != null);
+        testHint.setText(active ? "Disconnect COLT to test a fresh handshake."
+                : "Tests the gateway and DNS without changing device routes.");
     }
 }

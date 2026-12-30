@@ -35,7 +35,7 @@ export PATH="$colt_mobile_bin:$PATH"
 colt_bind_src=$(mktemp -d /tmp/colt-android-src.XXXXXX)
 trap 'rm -rf "$colt_bind_src"' EXIT
 mkdir -p "$colt_bind_src/client/android"
-cp "$colt_root/go.mod" "$colt_bind_src/"
+cp "$colt_root/go.mod" "$colt_root/go.sum" "$colt_bind_src/"
 cp -R "$colt_root/internal" "$colt_root/methods" "$colt_bind_src/"
 cp -R "$colt_root/client/android/bridge" "$colt_bind_src/client/android/"
 cd "$colt_bind_src/client/android/bridge"

@@ -9,6 +9,10 @@
         android:theme="@style/ColtTheme"
         android:usesCleartextTraffic="false">
         <activity android:name=".VpnActivity" android:exported="false" android:process=":vpn" />
+        <!-- Keep the Go diagnostics bridge separate from WireGuard's Android backend. -->
+        <activity android:name=".VpnTestActivity" android:exported="false"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:theme="@android:style/Theme.Material.Light.Dialog.Alert" />
         <service android:name="com.wireguard.android.backend.GoBackend$VpnService" android:process=":vpn">
             <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON" android:value="false" />
         </service>

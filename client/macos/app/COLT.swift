@@ -22,6 +22,7 @@ private final class ClientModel: ObservableObject {
     @Published var busy = false
     @Published var checked = false
     @Published var feedback = ""
+    @Published var report = ""
 
     func refresh() async {
         guard !busy else { return }
@@ -56,10 +57,28 @@ private final class ClientModel: ObservableObject {
         }
     }
 
+    func testAllMethods() {
+        guard !busy, state.profile, !state.active else { return }
+        busy = true
+        feedback = "Testing the gateway and DNS through a temporary tunnel…"
+        report = ""
+        Task {
+            defer { busy = false }
+            do {
+                let result = try await Self.command(["test-all-methods"])
+                report = String(decoding: result, as: UTF8.self).trimmingCharacters(in: .newlines)
+                feedback = ""
+            } catch {
+                feedback = error.localizedDescription
+            }
+        }
+    }
+
     private func perform(_ arguments: [String], privileged: Bool = false, success: String) {
         guard !busy else { return }
         busy = true
         feedback = ""
+        report = ""
         Task {
             defer { busy = false }
             do {
@@ -162,11 +181,34 @@ struct COLTApplication: App {
                 HStack {
                     Button("Import profile…") { model.chooseProfile() }
                         .disabled(model.busy || model.state.active)
+                    Button("Test All Methods") { model.testAllMethods() }
+                        .disabled(model.busy || !model.state.profile || model.state.active)
                     Spacer()
                     if model.busy { ProgressView().controlSize(.small) }
                     Button(model.state.active ? "Disconnect VPN" : "Connect VPN") { model.toggleVPN() }
                         .buttonStyle(.borderedProminent)
                         .disabled(model.busy || !model.state.active && (!model.state.profile || !model.state.engine))
+                }
+
+                if model.state.active {
+                    Text("Disconnect COLT to test a fresh handshake.").foregroundStyle(.secondary)
+                }
+                if !model.report.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Text("Method results").font(.headline)
+                            Spacer()
+                            Button("Copy results") {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(model.report, forType: .string)
+                            }
+                        }
+                        ScrollView {
+                            Text(model.report).textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .frame(height: 180)
+                    }
                 }
 
                 if model.checked && !model.state.engine {

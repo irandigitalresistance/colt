@@ -2,14 +2,14 @@
 
 [راهنمای فارسی](README.fa.md)
 
-COLT is a standalone tool for repeatable file transfer experiments. The server runs on Linux and accepts connections from the Linux CLI and the Android, Windows, and macOS clients. It sends generated test files over ordinary HTTPS, verifies the received bytes, and saves progress so transfers can resume after interruptions or process restarts. It runs on one machine or between hosts on a private IPv4 network. The Android app also supports a device-wide WireGuard VPN through a COLT gateway. The Iran Censorship Simulator is an optional playground for testing network conditions.
+COLT has two kinds of profiles. A **VPN profile** lets Android, macOS and Windows route device traffic through a Linux WireGuard gateway. A **transfer profile** lets Android and the Linux CLI run repeatable upload and download experiments. The Linux CLI can also test VPN profiles. COLT runs independently of the optional Iran Censorship Simulator.
 
-COLT has two HTTPS listeners with separate ports. A client checks both. If a path fails during a transfer, the client can switch to the other and continue from the last verified position. Each client has its own §.colt§ profile and state directory. The server handles generated test files within those experiments.
+For transfer experiments, the server provides two HTTPS listeners on separate ports. If one fails, the client can switch to the other and continue from the last verified position, even after a restart. Each client uses its own `.colt` profile and state directory. The server generates test files and verifies the received bytes.
 
 | Default listener | Port | Purpose |
 | --- | --- | --- |
-| §https-h1§ | §18443§ | HTTP/1.1 over TLS |
-| §https-h2§ | §18444§ | HTTP/2 over TLS |
+| `https-h1` | `18443` | HTTP/1.1 over TLS |
+| `https-h2` | `18444` | HTTP/2 over TLS |
 
 ## Applications
 
@@ -21,9 +21,27 @@ COLT has two HTTPS listeners with separate ports. A client checks both. If a pat
 | [`client/windows/`](client/windows/) | Windows device VPN client |
 | [`client/macos/`](client/macos/) | macOS device VPN client |
 
+## Test All Methods
+
+Import the VPN `.colt` profile, then choose **Test All Methods** on macOS, Windows, or Android’s **Device VPN** screen. Disconnect COLT first so the gateway sees only one session for this peer. The test uses an in-memory tunnel and leaves your device routes in place.
+
+- **WireGuard / UDP** checks for a fresh authenticated reply from the configured gateway. If the gateway uses a hostname, COLT checks its DNS lookup first.
+- **DNS / UDP** and **DNS / TCP** request an IPv4 answer for `example.com` from each configured resolver through that tunnel.
+- **DNS over HTTPS** checks HTTP/1.1 and HTTP/2 separately on recognized Cloudflare, Google and Quad9 resolver addresses. COLT validates the certificate, HTTP version and DNS answer. Other resolvers show these checks as skipped.
+
+Each row shows the outcome and elapsed time. A handshake timeout can mean the address or keys are wrong, the gateway is down, or the network is blocking UDP. A successful handshake followed by DNS failures points to the tunnel addresses, forwarding or the resolver. The DNS rows measure traffic through WireGuard. The research catalog lists additional projects without runnable clients in this release.
+
+For a **transfer** profile, use **Test All Methods** in Android’s **Transfer server** section. It checks every configured HTTPS listener and the optional test DNS service, continuing after a failure.
+
+The CLI accepts either type of profile. It prints a JSON report, or saves it with `--output`, and returns a nonzero exit code if a check fails. Share the results privately and keep the profile key with its intended user.
+
+~~~sh
+colt-client test-all-methods --profile device.colt --output results.json
+~~~
+
 ## Build on Linux
 
-You need Go 1.26 or later. The client and server use the Go standard library.
+Use Go 1.26 or later. The first client build downloads the WireGuard and networking dependencies pinned in `go.mod`.
 
 ~~~sh
 git clone git@github.com:irandigitalresistance/colt.git
@@ -34,11 +52,11 @@ go build -trimpath -buildvcs=false -o build/colt-server ./server/cli
 go build -trimpath -buildvcs=false -o build/colt-client ./client/cli
 ~~~
 
-If you have Docker, §./scripts/build.sh§ builds both CLIs for Linux amd64 and arm64 and for the local host. The Linux binaries go under §build/linux/§. Run §python3 scripts/package.py§ after that build to create the two tarballs and their SHA-256 checksums under §build/packages/§.
+If you have Docker, `./scripts/build.sh` builds both CLIs for Linux amd64 and arm64 and for the local host. The Linux binaries go under `build/linux/`. Run `python3 scripts/package.py` after that build to create the two tarballs and their SHA-256 checksums under `build/packages/`.
 
 ## Run on one machine
 
-In the first terminal, initialize the server and generate a profile. The default listen address is §127.0.0.1§. The server creates a local TLS certificate, and the profile carries the trust certificate and a private client credential.
+In the first terminal, initialize the server and generate a profile. The default listen address is `127.0.0.1`. The server creates a local TLS certificate, and the profile carries the trust certificate and a private client credential.
 
 ~~~sh
 ./build/colt-server init --state var/server
@@ -57,13 +75,13 @@ In a second terminal in the same checkout, check both listeners and run a downlo
   --direction download --bytes 8388608 --pace 150ms
 ~~~
 
-The download is 8 MiB. The pause between chunks gives you time to interrupt it with **Ctrl+C**. Rerun the same command with the same profile, state directory, experiment, transfer ID, direction and size to resume it. Use a new transfer ID and §--direction upload§ to try the other direction. Files are generated automatically, with a maximum fixture size of 128 MiB.
+The download is 8 MiB. The pause between chunks gives you time to interrupt it with **Ctrl+C**. Rerun the same command with the same profile, state directory, experiment, transfer ID, direction and size to resume it. Use a new transfer ID and `--direction upload` to try the other direction. Files are generated automatically, with a maximum fixture size of 128 MiB.
 
 When a transfer completes, the client prints the verified length, SHA-256 digest and number of attempts. The receiver keeps the file and checkpoint in its state directory. The optional DNS check appears as unsupported when no test resolver is configured. Both HTTPS paths work independently of that check.
 
 ## Run on two private hosts
 
-Initialize the server with §--address§ set to its own private IPv4 address. The client must be able to reach both configured ports on that address. If you change the ports with §--h1-port§ or §--h2-port§, use the generated profile to give the client the new settings.
+Initialize the server with `--address` set to its own private IPv4 address. The client must be able to reach both configured ports on that address. If you change the ports with `--h1-port` or `--h2-port`, use the generated profile to give the client the new settings.
 
 You can issue individually named profiles with one command.
 
@@ -72,7 +90,7 @@ You can issue individually named profiles with one command.
   --clients laptop,desktop
 ~~~
 
-Copy only the matching §.colt§ file to each client over a trusted channel and give it file permissions §0600§. Keep server state, issued profiles and the client state directories private. The server can stay online as you add clients. Use a separate state directory for each client.
+Copy only the matching `.colt` file to each client over a trusted channel and give it file permissions `0600`. Keep server state, issued profiles and the client state directories private. The server can stay online as you add clients. Use a separate state directory for each client.
 
 ## Build and connect the Android app
 
@@ -83,7 +101,7 @@ Build on Linux or macOS with Go 1.26+, a JDK (17 or later), and the Android SDK.
 adb install -r client/android/app/build/outputs/apk/debug/app-debug.apk
 ~~~
 
-The debug APK supports Android 8.0 or later on 64-bit ARM and x86. Give the phone its own `.colt` profile and connect it to the same private network as the server. In COLT, choose **Import profile**, then **Check paths**. Pick a size and **Download** or **Upload**, then select **Start transfer**. **Pause** saves the verified position until you choose **Resume transfer**. Reopening the app after an unexpected stop resumes an active transfer. The app creates and verifies test files in its private storage. These controls run COLT file transfers. **Open device VPN** opens the separate device-routing controls.
+The debug APK supports Android 8.0 or later on 64-bit ARM and x86. Give the phone its own `.colt` profile and connect it to the same private network as the server. In COLT, choose **Import profile**, then **Test All Methods**. Pick a size and **Download** or **Upload**, then select **Start transfer**. **Pause** saves the verified position until you choose **Resume transfer**. Reopening the app after an unexpected stop resumes an active transfer. The app creates and verifies test files in its private storage. These controls run COLT file transfers. **Open device VPN** opens the separate device-routing controls.
 
 For an Android device connected by USB with USB debugging enabled, you can test with a loopback server and a loopback profile. Forward the two configured server ports over USB.
 
@@ -159,7 +177,7 @@ Start a longer transfer with a fresh ID and `--condition path-loss`. While it ru
   --method https-h1 --mode unavailable
 ~~~
 
-The client can continue on §https-h2§ using the same transfer ID. Restore both listeners when the test ends.
+The client can continue on `https-h2` using the same transfer ID. Restore both listeners when the test ends.
 
 ~~~sh
 ./build/colt-server fault --state var/server --mode ready
@@ -223,10 +241,10 @@ docker compose up -d server
 docker compose run --rm client
 ~~~
 
-Initialize the server volume once. The last command prints the verified download result. Use §docker compose logs server§ to inspect startup and §docker compose down§ to stop the demo while retaining its named volumes. If the subnet overlaps an existing Docker network, set §COLT_DEMO_SUBNET§ and §COLT_DEMO_ADDRESS§ to an unused private range and use the same server address at initialization.
+Initialize the server volume once. The last command prints the verified download result. Use `docker compose logs server` to inspect startup and `docker compose down` to stop the demo while retaining its named volumes. If the subnet overlaps an existing Docker network, set `COLT_DEMO_SUBNET` and `COLT_DEMO_ADDRESS` to an unused private range and use the same server address at initialization.
 
 ## Commands and optional simulator
 
-Use §colt-client matrix§ to enumerate trials for selected clients and path orders. It writes a plan you can review before running a test. Use §colt-client catalog§ for the research references and their evidence status. Each subcommand provides its flags with §--help§.
+Use `colt-client matrix` to enumerate trials for selected clients and path orders. It writes a plan you can review before running a test. Use `colt-client catalog` for the research references and their evidence status. Each subcommand provides its flags with `--help`.
 
 To add routed outages, packet loss, latency and captures, run COLT in the optional simulator. The standalone build, loopback tests, and packaging use this checkout alone. [Simulator playground guide](docs/experiments.md) · [Verification results](docs/verification.md) · [Research library](https://github.com/irandigitalresistance/censorship-bypass-library)

@@ -12,8 +12,10 @@ import (
 
 	"github.com/irandigitalresistance/colt/internal/disk"
 	"github.com/irandigitalresistance/colt/internal/evidence"
+	"github.com/irandigitalresistance/colt/internal/methodtest"
 	"github.com/irandigitalresistance/colt/internal/profile"
 	"github.com/irandigitalresistance/colt/internal/transfer"
+	"github.com/irandigitalresistance/colt/internal/vpnprofile"
 )
 
 type Session struct {
@@ -139,6 +141,37 @@ func (s *Session) Check(experiment string) (string, error) {
 		return "", err
 	}
 	return encode(check)
+}
+
+func (s *Session) TestVPN(data []byte) (string, error) {
+	cfg, err := vpnprofile.ParseCOLT(data)
+	if err != nil {
+		return "", errors.New("import a valid VPN profile before testing")
+	}
+	ctx, finish, err := s.start()
+	if err != nil {
+		return "", err
+	}
+	defer finish()
+	return methodtest.VPN(ctx, cfg).Text(), nil
+}
+
+func (s *Session) TestTransfers(experiment string) (string, error) {
+	ctx, finish, err := s.start()
+	if err != nil {
+		return "", err
+	}
+	defer finish()
+	client, err := s.client()
+	if err != nil {
+		return "", err
+	}
+	defer client.Close()
+	report, err := client.TestAllMethods(ctx, experiment)
+	if err != nil {
+		return "", err
+	}
+	return report.Text(), nil
 }
 
 func (s *Session) Run(experiment, id, direction string, size, paceMS int64) (string, error) {

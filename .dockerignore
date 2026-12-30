@@ -1,6 +1,7 @@
 *
 !Dockerfile
 !go.mod
+!go.sum
 !client/
 !client/cli/
 !client/cli/**

@@ -11,8 +11,13 @@ case "$colt_host" in
     "Linux x86_64") colt_host_target=linux/amd64 ;;
     *) echo "Unsupported local architecture" >&2; exit 1 ;;
 esac
-mkdir -p "$colt_root/.work/gocache" "$colt_root/build"
+mkdir -p "$colt_root/.work/gocache" "$colt_root/.work/gomodcache" "$colt_root/build"
+docker run --rm --user "$(id -u):$(id -g)" -e GOMODCACHE=/modules -e GOCACHE=/cache \
+    -v "$colt_root/.work/gomodcache:/modules" -v "$colt_root/.work/gocache:/cache" \
+    -v "$colt_root/go.mod:/src/go.mod:ro" -v "$colt_root/go.sum:/src/go.sum:ro" \
+    -w /src "$colt_image" go mod download
 docker run --rm --network none --user "$(id -u):$(id -g)" -e GOCACHE=/cache \
+    -e GOMODCACHE=/modules -v "$colt_root/.work/gomodcache:/modules:ro" \
     -v "$colt_root:/src" -v "$colt_root/.work/gocache:/cache" -w /src "$colt_image" \
     sh -ec '
         go vet ./...

@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -21,7 +22,7 @@ const MaxBytes = 64 * 1024
 
 type Config struct {
 	Endpoint string
-	contents string
+	values   map[string]string
 }
 
 var (
@@ -125,11 +126,7 @@ func Parse(data []byte) (Config, error) {
 	}
 	values["Endpoint"] = net.JoinHostPort(host, strconv.FormatUint(port, 10))
 
-	var clean strings.Builder
-	writeSection(&clean, "Interface", ifaceKeys, values)
-	clean.WriteByte('\n')
-	writeSection(&clean, "Peer", peerKeys, values)
-	return Config{Endpoint: values["Endpoint"], contents: clean.String()}, nil
+	return Config{Endpoint: values["Endpoint"], values: values}, nil
 }
 
 func keySet(keys []string) map[string]string {
@@ -167,7 +164,45 @@ func ValidKey(key string) bool {
 }
 
 // Bytes returns a normalized configuration containing only validated options.
-func (c Config) Bytes() []byte { return []byte(c.contents) }
+func (c Config) Bytes() []byte {
+	var clean strings.Builder
+	writeSection(&clean, "Interface", ifaceKeys, c.values)
+	clean.WriteByte('\n')
+	writeSection(&clean, "Peer", peerKeys, c.values)
+	return []byte(clean.String())
+}
+
+// Network returns the validated address lists in profile order.
+func (c Config) Network() (addresses, resolvers []netip.Addr, mtu int) {
+	for _, value := range strings.Split(c.values["Address"], ",") {
+		prefix := netip.MustParsePrefix(strings.TrimSpace(value))
+		addresses = append(addresses, prefix.Addr())
+	}
+	for _, value := range strings.Split(c.values["DNS"], ",") {
+		resolvers = append(resolvers, netip.MustParseAddr(strings.TrimSpace(value)))
+	}
+	mtu, _ = strconv.Atoi(c.values["MTU"])
+	if mtu == 0 {
+		mtu = 1280
+	}
+	return addresses, resolvers, mtu
+}
+
+// ProbeSettings contains secrets and goes only to an in-process WireGuard
+// device. Use an ephemeral port and trigger a handshake even on idle peers.
+func (c Config) ProbeSettings(endpoint netip.AddrPort) string {
+	key := func(name string) string {
+		data, _ := base64.StdEncoding.DecodeString(c.values[name])
+		return hex.EncodeToString(data)
+	}
+	var settings strings.Builder
+	fmt.Fprintf(&settings, "private_key=%s\npublic_key=%s\n", key("PrivateKey"), key("PublicKey"))
+	if c.values["PresharedKey"] != "" {
+		fmt.Fprintf(&settings, "preshared_key=%s\n", key("PresharedKey"))
+	}
+	fmt.Fprintf(&settings, "endpoint=%s\nallowed_ip=0.0.0.0/0\nallowed_ip=::/0\npersistent_keepalive_interval=25\n", endpoint)
+	return settings.String()
+}
 
 func Read(path string) ([]byte, error) {
 	info, err := os.Stat(path)

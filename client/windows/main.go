@@ -2,11 +2,16 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"os"
 	"runtime"
+	"strings"
 	"time"
 
 	"github.com/irandigitalresistance/colt/internal/desktopvpn"
+	"github.com/irandigitalresistance/colt/internal/methodtest"
+	"github.com/irandigitalresistance/colt/internal/vpnprofile"
 	"github.com/lxn/walk"
 	"github.com/lxn/walk/declarative"
 )
@@ -41,7 +46,8 @@ func main() {
 func window() error {
 	var mainWindow *walk.MainWindow
 	var stateLabel, profileLabel, feedback *walk.Label
-	var pickerButton, connect *walk.PushButton
+	var pickerButton, testButton, connect *walk.PushButton
+	var results *walk.TextEdit
 	var current desktopvpn.State
 	var busy bool
 
@@ -50,6 +56,7 @@ func window() error {
 		if err != nil {
 			stateLabel.SetText("VPN state unavailable")
 			pickerButton.SetEnabled(false)
+			testButton.SetEnabled(false)
 			connect.SetEnabled(false)
 			return
 		}
@@ -70,24 +77,30 @@ func window() error {
 			profileLabel.SetText("Import the .colt profile from your gateway.")
 		}
 		pickerButton.SetEnabled(!busy && !state.Active)
+		testButton.SetEnabled(!busy && state.Profile && !state.Active)
 		connect.SetEnabled(!busy && (state.Active || state.Profile && state.Engine))
 	}
 
-	do := func(progress string, action func() error, success string) {
+	do := func(progress string, action func() (string, error), success string) {
 		if busy {
 			return
 		}
 		busy = true
+		results.SetVisible(false)
 		feedback.SetText(progress)
 		refresh()
 		go func() {
-			err := action()
+			report, err := action()
 			mainWindow.Synchronize(func() {
 				busy = false
 				if err != nil {
 					feedback.SetText(err.Error())
 				} else {
 					feedback.SetText(success)
+					if report != "" {
+						results.SetText(strings.ReplaceAll(report, "\n", "\r\n"))
+						results.SetVisible(true)
+					}
 				}
 				refresh()
 			})
@@ -96,7 +109,7 @@ func window() error {
 
 	err := (declarative.MainWindow{
 		AssignTo: &mainWindow, Title: "COLT",
-		Size: declarative.Size{Width: 492, Height: 330}, MinSize: declarative.Size{Width: 460, Height: 302},
+		Size: declarative.Size{Width: 550, Height: 370}, MinSize: declarative.Size{Width: 510, Height: 335},
 		Layout: declarative.VBox{Margins: declarative.Margins{Left: 26, Top: 24, Right: 26, Bottom: 24}, Spacing: 13},
 		Children: []declarative.Widget{
 			declarative.Label{Text: "COLT", Font: declarative.Font{Family: "Segoe UI", PointSize: 24, Bold: true}},
@@ -114,20 +127,25 @@ func window() error {
 						if err != nil {
 							feedback.SetText("The file picker could not open.")
 						} else if ok {
-							do("Importing profile…", func() error { return importProfile(dialog.FilePath) }, "Profile imported.")
+							do("Importing profile…", func() (string, error) { return "", importProfile(dialog.FilePath) }, "Profile imported.")
 						}
+					}},
+					declarative.PushButton{AssignTo: &testButton, Text: "Test All Methods", OnClicked: func() {
+						do("Testing the gateway and DNS…", testMethods, "Method results")
 					}},
 					declarative.HSpacer{},
 					declarative.PushButton{AssignTo: &connect, Text: "Connect VPN", OnClicked: func() {
-						action, message, done := "connect", "Starting VPN…", ""
+						action, message, done := "connect", "Starting VPN…", "Disconnect COLT to test a fresh handshake."
 						if current.Active {
 							action, message, done = "disconnect", "Disconnecting…", "VPN disconnected."
 						}
-						do(message, func() error { return elevated(action) }, done)
+						do(message, func() (string, error) { return "", elevated(action) }, done)
 					}},
 				},
 			},
 			declarative.Label{AssignTo: &feedback},
+			declarative.TextEdit{AssignTo: &results, ReadOnly: true, VScroll: true, Visible: false,
+				MinSize: declarative.Size{Height: 160}},
 			declarative.VSpacer{},
 		},
 	}).Create()
@@ -155,4 +173,20 @@ func window() error {
 	}()
 	mainWindow.Run()
 	return nil
+}
+
+func testMethods() (string, error) {
+	active, err := tunnelActive()
+	if err != nil || active {
+		return "", errors.New("disconnect COLT before testing a fresh handshake")
+	}
+	path, err := localProfilePath()
+	if err != nil {
+		return "", err
+	}
+	cfg, err := vpnprofile.Load(path)
+	if err != nil {
+		return "", errors.New("import a valid VPN profile before testing")
+	}
+	return methodtest.VPN(context.Background(), cfg).Text(), nil
 }

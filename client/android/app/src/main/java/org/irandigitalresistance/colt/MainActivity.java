@@ -27,7 +27,6 @@ import android.widget.TextView;
 
 import org.irandigitalresistance.colt.coltbridge.Coltbridge;
 import org.irandigitalresistance.colt.coltbridge.Session;
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -173,15 +172,17 @@ public final class MainActivity extends Activity {
         vpn.addView(button("Open device VPN", true,
                 () -> startActivity(new Intent(this, VpnActivity.class))));
 
-        LinearLayout connection = card(body, "Connection");
+        LinearLayout connection = card(body, "Transfer server");
         profile = text("Import a .colt profile from your server.", 15, TEXT, false);
         connection.addView(profile);
         LinearLayout connectionActions = horizontal(connection);
         importButton = button("Import profile", true, this::openProfile);
-        checkButton = button("Check paths", false, this::checkPaths);
+        checkButton = button("Test All Methods", false, this::checkPaths);
         addAction(connectionActions, importButton);
         addAction(connectionActions, checkButton);
         checks = text("", 14, MUTED, false);
+        checks.setTextIsSelectable(true);
+        checks.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         checks.setPadding(0, dp(8), 0, 0);
         checks.setVisibility(View.GONE);
         connection.addView(checks);
@@ -417,40 +418,18 @@ public final class MainActivity extends Activity {
     private void checkPaths() {
         pauseRequested = false;
         setBusy(true);
+        checks.setText("Testing the transfer server…");
+        checks.setVisibility(View.VISIBLE);
         status.setText("Checking the configured paths…");
         runWorker(() -> {
-            JSONArray results = new JSONArray(session.check(EXPERIMENT));
-            StringBuilder rows = new StringBuilder();
-            int reachable = 0;
-            for (int i = 0; i < results.length(); i++) {
-                JSONObject row = results.getJSONObject(i);
-                String outcome = row.getString("outcome");
-                if (i > 0) {
-                    rows.append('\n');
-                }
-                rows.append(methodLabel(row.getString("method"))).append("  ·  ");
-                if (outcome.equals("passed")) {
-                    reachable++;
-                    rows.append("Connected, ").append(row.getLong("elapsed_ms")).append(" ms");
-                } else if (outcome.equals("unsupported")) {
-                    rows.append("Not configured");
-                } else {
-                    rows.append("Unavailable");
-                    String category = row.optString("category");
-                    if (!category.isEmpty()) {
-                        rows.append(" (").append(category.replace('-', ' ')).append(')');
-                    }
-                }
-            }
-            String text = rows.toString();
-            int count = reachable;
+            String text = session.testTransfers(EXPERIMENT);
             post(() -> {
                 checks.setText(text);
-                checks.setVisibility(View.VISIBLE);
-                status.setText(count == 0 ? "No configured path responded." : "Path check complete.");
+                status.setText("Transfer method tests complete.");
                 setBusy(false);
             });
         }, error -> {
+            checks.setText("Could not test the transfer profile.");
             status.setText("Could not check the configured paths.");
             setBusy(false);
         });

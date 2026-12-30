@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -18,6 +19,7 @@ import (
 
 	"github.com/irandigitalresistance/colt/internal/desktopvpn"
 	"github.com/irandigitalresistance/colt/internal/disk"
+	"github.com/irandigitalresistance/colt/internal/methodtest"
 	"github.com/irandigitalresistance/colt/internal/vpnprofile"
 )
 
@@ -36,6 +38,21 @@ func main() {
 }
 
 func run(args []string) error {
+	if len(args) == 1 && args[0] == "test-all-methods" {
+		if active() {
+			return errors.New("disconnect COLT before testing a fresh handshake")
+		}
+		path, err := desktopvpn.ProfilePath()
+		if err != nil {
+			return err
+		}
+		cfg, err := vpnprofile.Load(path)
+		if err != nil {
+			return errors.New("import a valid VPN profile before testing")
+		}
+		fmt.Println(methodtest.VPN(context.Background(), cfg).Text())
+		return nil
+	}
 	if len(args) == 1 && args[0] == "status" {
 		result, err := status()
 		if err != nil {
@@ -60,7 +77,7 @@ func run(args []string) error {
 	if (len(args) == 2 && args[0] == "connect") || (len(args) == 1 && args[0] == "disconnect") {
 		return change(args)
 	}
-	return errors.New("choose status, import, connect or disconnect")
+	return errors.New("choose status, import, test-all-methods, connect or disconnect")
 }
 
 func status() (desktopvpn.State, error) {

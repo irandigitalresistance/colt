@@ -26,9 +26,23 @@ for colt_image in debian:bookworm-slim ubuntu:24.04; do
                 sleep 0.1
             done
             /colt/colt-client check --profile profiles/a.colt --state a --experiment smoke > checks.json
+            /colt/colt-client test-all-methods --profile profiles/a.colt --state a --experiment smoke --output methods.json
+            grep -q "\"passed\": 2" methods.json
+            grep -q "\"skipped\": 1" methods.json
+            if /colt/colt-client test-all-methods --profile profiles/a.colt --output profiles/a.colt 2>/dev/null; then
+                echo "Refusing to overwrite the input profile failed" >&2
+                exit 1
+            fi
             /colt/colt-client run --profile profiles/a.colt --state a --experiment smoke \
                 --id upload --direction upload --bytes 300001 --deadline 10s --output upload.json
             /colt/colt-server fault --state server --mode unavailable --method https-h1
+            if /colt/colt-client test-all-methods --profile profiles/b.colt --state b --experiment smoke > partial.json 2>/dev/null; then
+                echo "A failed listener should return a nonzero exit code" >&2
+                exit 1
+            fi
+            grep -q "\"passed\": 1" partial.json
+            grep -q "\"failed\": 1" partial.json
+            grep -q "\"skipped\": 1" partial.json
             /colt/colt-client run --profile profiles/b.colt --state b --experiment smoke \
                 --id download --direction download --bytes 300002 --deadline 10s --output download.json
             /colt/colt-client report --experiment smoke --output report.json \

@@ -1,5 +1,13 @@
 # Verification results
 
+## Test All Methods in 0.0.22
+
+The macOS app on Apple silicon, the signed Android app in a local emulator, and the x64 and ARM64 Linux CLIs in Docker each ran the same VPN profile against an existing gateway, one at a time. Each run passed all five checks. The gateway recorded a fresh WireGuard handshake and traffic in both directions. The four DNS checks used UDP, TCP, HTTPS over HTTP/1.1 and HTTPS over HTTP/2 through that one tunnel. These results cover the tested gateway, resolver and network at the time of each run.
+
+An unreachable gateway produced one failed handshake and four skipped checks on Android. With the HTTP/1.1 transfer listener disabled locally, Android and the CLI reported the failure and still verified the HTTP/2 listener. The CLI returned a nonzero exit code and kept the report. The Linux smoke tests ran on Debian and Ubuntu for x64 and ARM64.
+
+The Windows x64 and ARM64 applications passed cross-build and static checks. Under Wine, the x64 app imported an offline test profile and displayed the failed local UDP socket check and four skipped checks. Wine lacked the required socket operation. A live gateway test on native Windows remains unverified for this version.
+
 ## Nine simultaneous clients
 
 The acceptance run used 18 local simulator containers with limits totaling 1,022 MiB of memory and two CPU cores. All nine clients showed overlapping verified progress in each of 13 cases. All **117 files** matched their expected length and SHA-256 digest. The simulator completed every recording with zero recorder drops. The archived recordings contain 283 capture segments in total.

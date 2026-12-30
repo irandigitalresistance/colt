@@ -13,12 +13,14 @@ import (
 	"github.com/irandigitalresistance/colt/internal/disk"
 	"github.com/irandigitalresistance/colt/internal/evidence"
 	"github.com/irandigitalresistance/colt/internal/experiment"
+	"github.com/irandigitalresistance/colt/internal/methodtest"
 	"github.com/irandigitalresistance/colt/internal/profile"
 	"github.com/irandigitalresistance/colt/internal/transfer"
+	"github.com/irandigitalresistance/colt/internal/vpnprofile"
 	"github.com/irandigitalresistance/colt/methods"
 )
 
-const usage = "colt-client <check|run|logs|report|matrix|catalog|version> [options]"
+const usage = "colt-client <test-all-methods|check|run|logs|report|matrix|catalog|version> [options]"
 
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -32,7 +34,7 @@ func run(ctx context.Context, args []string) error {
 		return nil
 	}
 	switch args[0] {
-	case "check", "run":
+	case "test-all-methods", "check", "run":
 		return client(ctx, args[0], args[1:])
 	case "report":
 		return report(args[1:])
@@ -77,8 +79,26 @@ func client(ctx context.Context, action string, args []string) error {
 	if *file == "" {
 		return errors.New("pass a private .colt file with --profile")
 	}
+	if action == "test-all-methods" {
+		if *dest != "" && *dest != "-" {
+			source, sourceErr := os.Stat(*file)
+			target, targetErr := os.Stat(*dest)
+			if sourceErr == nil && targetErr == nil && os.SameFile(source, target) {
+				return errors.New("choose a report file separate from your profile")
+			}
+		}
+		if cfg, err := vpnprofile.LoadCOLT(*file); err == nil {
+			return writeTests(*dest, methodtest.VPN(ctx, cfg))
+		}
+	}
 	p, err := profile.LoadClient(*file)
 	if err != nil {
+		if action == "test-all-methods" {
+			report := methodtest.NewReport()
+			report.Add(methodtest.Result{Method: "Profile", Outcome: "failed",
+				Detail: "Could not read a valid .colt profile. Check the file, permissions, keys and endpoint."})
+			return writeTests(*dest, report)
+		}
 		return err
 	}
 	logBytes, err := evidence.LogBytes(*logMax)
@@ -90,6 +110,13 @@ func client(ctx context.Context, action string, args []string) error {
 		return err
 	}
 	defer c.Close()
+	if action == "test-all-methods" {
+		results, err := c.TestAllMethods(ctx, *name)
+		if err != nil {
+			return err
+		}
+		return writeTests(*dest, results)
+	}
 	if action == "check" {
 		result, err := c.Check(ctx, *name)
 		if err != nil {
@@ -111,6 +138,16 @@ func client(ctx context.Context, action string, args []string) error {
 		return err
 	}
 	return command.Output(*dest, result)
+}
+
+func writeTests(dest string, tests methodtest.Report) error {
+	if err := command.Output(dest, tests); err != nil {
+		return err
+	}
+	if tests.Failed > 0 {
+		return fmt.Errorf("%d method checks failed", tests.Failed)
+	}
+	return nil
 }
 
 func report(args []string) error {

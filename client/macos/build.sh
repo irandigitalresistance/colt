@@ -23,5 +23,6 @@ lipo -create "$colt_stage/app-arm64" "$colt_stage/app-amd64" -output "$colt_app/
 codesign --force --sign - --timestamp=none "$colt_app/Contents/MacOS/colt-macos" "$colt_app"
 codesign --verify --deep --strict "$colt_app"
 rm -f "$colt_build/COLT-macos.zip"
-ditto -c -k --sequesterRsrc --keepParent "$colt_app" "$colt_build/COLT-macos.zip"
+# Keep executable permissions without embedding local file metadata.
+(cd "$colt_build" && COPYFILE_DISABLE=1 /usr/bin/zip -X -q -r COLT-macos.zip COLT.app)
 printf '%s\n' "$colt_build/COLT-macos.zip"
