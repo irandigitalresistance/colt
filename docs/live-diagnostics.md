@@ -19,9 +19,7 @@
 
 ## Using the report
 
-When your internet stops working, keep COLT connected, open COLT, press Export VPN Diagnostics, and share the generated file with me.
-
-The same button is on the home screen and Device VPN. Android opens its sharing menu. If offline, closing the menu leaves **Save ZIP** available for a local copy. No report is sent automatically. Activity times and an operator can still identify a participant when combined with other knowledge. Only give a report to a trusted reviewer. A saved or shared copy is outside COLT's deletion policy.
+Open **Generate Diagnostics** and choose **Package recent VPN history** while COLT is connected. After the ZIP is ready, tap **Share**, **Save ZIP** or **Delete**. A saved or shared copy is outside COLT's deletion policy. A separate [stability test](stability.md) is available when disconnected.
 
 ## What the recording can establish
 
@@ -36,7 +34,7 @@ There is no background ISP lookup or ping. A separate disconnected **Test All Me
 ## Storage and privacy
 
 * Process-local queues accept at most 512 pending writes. The Go observer uses a separate 256-event queue. Saturation drops observations and records a gap when possible. Abrupt termination may lose the last queued records or the current aggregation window.
-* The private journal uses locked, append-only segments of at most 64 KiB, rotated at least once per active minute. Reads disregard incomplete tails, out-of-window entries and any record failing the event allowlist. Time pruning on access uses the most recent 30 minutes. Inactive files can remain on disk until the next cleanup. The home screen **Log limit** defaults to 50 decimal MB, with three quarters for journal data and one quarter for private share copies. Transfers have their own allowance. Android may evict cached copies sooner. Old share files expire on cleanup after 30 minutes.
+* The private journal uses locked, append-only segments of at most 64 KiB, rotated at least once per active minute. Reads disregard incomplete tails, out-of-window entries and any record failing the event allowlist. Time pruning on access uses the most recent 30 minutes. Inactive files can remain on disk until the next cleanup. The home screen **Log limit** defaults to 50 decimal MB, with three quarters for journal data and one quarter for private share copies. Transfers have their own allowance. Android may evict cached copies sooner. Only the three newest ZIPs are retained. The next cleanup removes cached reports older than seven days.
 * A snapshot takes up to 2,000,000 bytes of recent journal segments and 8,000 events. The share ZIP is capped at the smaller of 4,000,000 bytes and a quarter of the limit. The export shortens the oldest end first and marks truncation. Storage pressure can replace history before 30 minutes. A user-selected saved copy is independent of the cache.
 * No addresses, profile labels, secrets, SSIDs, hardware or subscriber identifiers, coordinates, DNS names, payloads, other app logs or system log dumps enter the schema. ZIPs contain sensitive metadata in plain text. A read-only URI grant lets the chosen receiving app read the file.
 

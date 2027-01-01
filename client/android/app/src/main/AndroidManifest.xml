@@ -24,6 +24,8 @@
             android:exported="false">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths" />
         </provider>
+        <activity android:name=".DiagnosticsActivity" android:exported="false"
+            android:configChanges="keyboardHidden|orientation|screenSize" />
         <activity android:name=".UpdateActivity" android:exported="false"
             android:configChanges="keyboardHidden|orientation|screenSize" />
         <activity android:name=".VpnActivity" android:exported="false" android:process=":vpn"

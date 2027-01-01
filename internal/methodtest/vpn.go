@@ -23,6 +23,27 @@ const handshake = "WireGuard / UDP handshake"
 func VPN(ctx context.Context, cfg vpnprofile.Config) Report {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
+	return observeVPN(ctx, cfg, nil)
+}
+
+// WatchVPN keeps the same isolated WireGuard device for repeated resolver
+// checks. Only a failed initial handshake requires creating a new device.
+func WatchVPN(ctx context.Context, cfg vpnprofile.Config, emit func(Report)) {
+	for ctx.Err() == nil {
+		failed := observeVPN(ctx, cfg, emit)
+		if ctx.Err() != nil {
+			return
+		}
+		emit(failed)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(10 * time.Second):
+		}
+	}
+}
+
+func observeVPN(ctx context.Context, cfg vpnprofile.Config, emit func(Report)) Report {
 	report := NewReport()
 	addresses, resolvers, mtu := cfg.Network()
 	host, portText, _ := net.SplitHostPort(cfg.Endpoint)
@@ -59,8 +80,21 @@ func VPN(ctx context.Context, cfg vpnprofile.Config) Report {
 		testResolvers(ctx, &report, nil, resolvers)
 		return report
 	}
-	testResolvers(ctx, &report, network.DialContext, resolvers)
-	return report
+	for {
+		tick, cancel := context.WithTimeout(ctx, 30*time.Second)
+		testResolvers(tick, &report, network.DialContext, resolvers)
+		cancel()
+		if emit == nil || ctx.Err() != nil {
+			return report
+		}
+		emit(report)
+		select {
+		case <-ctx.Done():
+			return report
+		case <-time.After(10 * time.Second):
+		}
+		report = NewReport()
+	}
 }
 
 func startTunnel(ctx context.Context, wg *device.Device, settings string) string {

@@ -44,10 +44,10 @@ func open(ctx context.Context, p Profile, in obj) (*Client, error) {
 
 func (c *Client) Close() error { c.cancel(); return c.box.Close() }
 
-func (c *Client) check(ctx context.Context, id, network string) error {
+func (c *Client) dialCheck(ctx context.Context, id, network string) (net.Conn, error) {
 	ob, ok := c.box.Outbound().Outbound(id)
 	if !ok {
-		return errors.New("unregistered outbound")
+		return nil, errors.New("unregistered outbound")
 	}
 	dest := M.ParseSocksaddr(probeAddr(id))
 	var conn net.Conn
@@ -55,16 +55,23 @@ func (c *Client) check(ctx context.Context, id, network string) error {
 	for {
 		conn, err = ob.DialContext(ctx, network, dest)
 		if err == nil {
-			break
+			return conn, nil
 		}
 		if id != "openconnect" && !strings.HasPrefix(id, "openvpn-") {
-			return err
+			return nil, err
 		}
 		select {
 		case <-ctx.Done():
-			return ctx.Err()
+			return nil, ctx.Err()
 		case <-time.After(60 * time.Millisecond):
 		}
+	}
+}
+
+func (c *Client) check(ctx context.Context, id, network string) error {
+	conn, err := c.dialCheck(ctx, id, network)
+	if err != nil {
+		return err
 	}
 	defer conn.Close()
 	stop := context.AfterFunc(ctx, func() { conn.Close() })

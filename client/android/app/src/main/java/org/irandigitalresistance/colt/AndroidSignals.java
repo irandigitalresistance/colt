@@ -79,6 +79,11 @@ final class AndroidSignals implements AutoCloseable {
     };
 
     static void power(Context context) {
+        JSONObject row = powerSnapshot(context);
+        if (row != null) Live.record(row);
+    }
+
+    static JSONObject powerSnapshot(Context context) {
         try {
             PowerManager pm = context.getSystemService(PowerManager.class);
             ConnectivityManager cm = context.getSystemService(ConnectivityManager.class);
@@ -92,8 +97,8 @@ final class AndroidSignals implements AutoCloseable {
                     "doze", pm.isDeviceIdleMode(), "interactive", pm.isInteractive(),
                     "exempt", pm.isIgnoringBatteryOptimizations(context.getPackageName()));
             if (Build.VERSION.SDK_INT >= 28) row.put("restricted", context.getSystemService(ActivityManager.class).isBackgroundRestricted());
-            Live.record(row);
-        } catch (Exception ignored) { }
+            return row;
+        } catch (Exception ignored) { return null; }
     }
 
     private final ConnectivityManager.NetworkCallback links = new ConnectivityManager.NetworkCallback() {

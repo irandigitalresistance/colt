@@ -24,7 +24,7 @@ const (
 	WindowsX64   Target = "Windows-x64.exe"
 	WindowsARM64 Target = "Windows-ARM64.exe"
 
-	Version     = "0.0.27"
+	Version     = "0.0.28"
 	releases    = "https://github.com/irandigitalresistance/colt/releases"
 	api         = "https://api.github.com/repos/irandigitalresistance/colt/releases"
 	pageSize    = 30

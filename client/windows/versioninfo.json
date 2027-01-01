@@ -1,7 +1,7 @@
 {
   "FixedFileInfo": {
-    "FileVersion": {"Major": 0, "Minor": 0, "Patch": 27, "Build": 0},
-    "ProductVersion": {"Major": 0, "Minor": 0, "Patch": 27, "Build": 0},
+    "FileVersion": {"Major": 0, "Minor": 0, "Patch": 28, "Build": 0},
+    "ProductVersion": {"Major": 0, "Minor": 0, "Patch": 28, "Build": 0},
     "FileFlagsMask": "3f",
     "FileOS": "040004",
     "FileType": "01"
@@ -9,10 +9,10 @@
   "StringFileInfo": {
     "CompanyName": "Iran Digital Resistance",
     "FileDescription": "COLT Desktop VPN",
-    "FileVersion": "0.0.27.0",
+    "FileVersion": "0.0.28.0",
     "OriginalFilename": "COLT.exe",
     "ProductName": "COLT",
-    "ProductVersion": "0.0.27"
+    "ProductVersion": "0.0.28"
   },
   "VarFileInfo": {
     "Translation": {"LangID": "0409", "CharsetID": "04B0"}

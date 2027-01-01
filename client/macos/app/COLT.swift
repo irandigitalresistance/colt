@@ -147,6 +147,7 @@ private final class ClientModel: ObservableObject {
 struct COLTApplication: App {
     @StateObject private var model = ClientModel()
     @State private var showingUpdates = false
+    @State private var showingDiagnostics = false
 
     var body: some Scene {
         WindowGroup("COLT") {
@@ -160,6 +161,8 @@ struct COLTApplication: App {
                         HStack {
                             Text("COLT").font(.largeTitle.bold())
                             Spacer()
+                            Button("Generate Diagnostics") { showingDiagnostics = true }
+                                .disabled(model.busy)
                             Button("Check for updates") { showingUpdates = true }
                                 .help("Check GitHub for COLT releases")
                         }
@@ -227,7 +230,8 @@ struct COLTApplication: App {
                 }
             }
             .padding(26)
-            .frame(width: 480)
+            .frame(width: 520)
+            .sheet(isPresented: $showingDiagnostics) { DiagnosticsSheet() }
             .sheet(isPresented: $showingUpdates) {
                 UpdateSheet()
             }

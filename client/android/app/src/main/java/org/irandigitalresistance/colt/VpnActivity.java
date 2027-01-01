@@ -69,7 +69,6 @@ public final class VpnActivity extends Activity {
     private Button connectButton;
     private Button testButton;
     private TextView testHint;
-    private DiagnosticShare diagnostics;
 
     private record Profile(String label, Config config, int methods) { }
     private volatile String methodStatus = "";
@@ -146,7 +145,7 @@ public final class VpnActivity extends Activity {
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         enrollment = addText(column, "", 15, 10);
         usage = addText(column, "", 15, 16);
-        diagnostics = new DiagnosticShare(this, column);
+        DiagnosticShare.add(this, column);
 
         connectButton = new Button(this);
         connectButton.setAllCaps(false);
@@ -207,7 +206,6 @@ public final class VpnActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (diagnostics.result(request, result, data)) return;
         if (result != RESULT_OK) {
             if (request == VPN_PERMISSION) Live.record("service", "state", "denied");
             return;

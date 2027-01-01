@@ -88,7 +88,6 @@ public final class MainActivity extends Activity {
     private RadioButton upload;
     private ProgressBar progress;
 
-    private DiagnosticShare diagnostics;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -178,7 +177,7 @@ public final class MainActivity extends Activity {
         vpn.addView(text("Route this phone through a COLT gateway.", 15, TEXT, false));
         vpn.addView(button("Open device VPN", true,
                 () -> startActivity(new Intent(this, VpnActivity.class))));
-        diagnostics = new DiagnosticShare(this, vpn);
+        DiagnosticShare.add(this, vpn);
 
         LinearLayout connection = card(body, "Transfer server");
         profile = text("Import a .colt profile from your server.", 15, TEXT, false);
@@ -357,7 +356,6 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (diagnostics.result(request, result, data)) return;
         if (result != RESULT_OK || data == null || data.getData() == null) {
             return;
         }

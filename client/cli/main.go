@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/irandigitalresistance/colt/internal/command"
+	"github.com/irandigitalresistance/colt/internal/diagnostics"
 	"github.com/irandigitalresistance/colt/internal/disk"
 	"github.com/irandigitalresistance/colt/internal/evidence"
 	"github.com/irandigitalresistance/colt/internal/experiment"
@@ -21,7 +22,7 @@ import (
 	"github.com/irandigitalresistance/colt/methods"
 )
 
-const usage = "colt-client <connect|test-all-methods|check|run|logs|report|matrix|catalog|version> [options]"
+const usage = "colt-client <connect|test-all-methods|generate-diagnostics|check|run|logs|report|matrix|catalog|version> [options]"
 
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -35,6 +36,26 @@ func run(ctx context.Context, args []string) error {
 		return nil
 	}
 	switch args[0] {
+	case "generate-diagnostics":
+		flags := command.Flags("colt-client generate-diagnostics")
+		file := flags.String("profile", "", "private VPN .colt configuration (disconnect the VPN first)")
+		dir := flags.String("output", ".colt-client/diagnostics", "private report folder (keeps newest three ZIPs)")
+		minutes := flags.Int("minutes", 5, "observation period, 5 or 10 minutes")
+		isp := flags.Bool("isp", false, "optional ASN lookup via ipwho.is, which sees your public IP")
+		echo := flags.Bool("ping", false, "send three pings to the gateway to estimate return hops")
+		if err := command.Parse(flags, args[1:]); err != nil {
+			return err
+		}
+		data, err := vpnprofile.Read(*file)
+		if err != nil {
+			return errors.New("could not read the .colt profile")
+		}
+		path, err := diagnostics.Run(ctx, data, *dir, diagnostics.Options{Minutes: *minutes, ISP: *isp, Echo: *echo, Progress: func(msg string) { fmt.Fprintln(os.Stderr, msg) }})
+		if err != nil {
+			return err
+		}
+		fmt.Println(path)
+		return nil
 	case "connect":
 		flags := command.Flags("colt-client connect")
 		file := flags.String("profile", "", "private v2 .colt configuration")

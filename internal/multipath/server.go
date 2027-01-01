@@ -55,10 +55,7 @@ func Listen(parent context.Context, c ServerConfig) (*Server, error) {
 		return nil, err
 	}
 	context.AfterFunc(ctx, func() { udp.Close() })
-	go accept(ctx, ln, func(conn net.Conn) {
-		conn.SetDeadline(time.Now().Add(8 * time.Second))
-		io.CopyN(conn, conn, challengeSize)
-	})
+	go accept(ctx, ln, serveVerifier)
 	go func() {
 		buf := make([]byte, 512)
 		for {

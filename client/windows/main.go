@@ -49,12 +49,13 @@ func main() {
 func window() error {
 	var mainWindow *walk.MainWindow
 	var stateLabel, profileLabel, feedback *walk.Label
-	var pickerButton, testButton, connect *walk.PushButton
+	var pickerButton, testButton, connect, diagnosticsButton *walk.PushButton
 	var results *walk.TextEdit
 	var current desktopvpn.State
 	var busy bool
 
 	refresh := func() {
+		diagnosticsButton.SetEnabled(!busy)
 		state, err := status()
 		if err != nil {
 			stateLabel.SetText("VPN state unavailable")
@@ -120,6 +121,11 @@ func window() error {
 				Children: []declarative.Widget{
 					declarative.Label{Text: "COLT", Font: declarative.Font{Family: "Segoe UI", PointSize: 24, Bold: true}},
 					declarative.HSpacer{},
+					declarative.PushButton{AssignTo: &diagnosticsButton, Text: "Generate Diagnostics", OnClicked: func() {
+						if err := showDiagnostics(mainWindow); err != nil {
+							walk.MsgBox(mainWindow, "COLT", "The diagnostics window could not open.", walk.MsgBoxIconError)
+						}
+					}},
 					declarative.PushButton{Text: "Check for updates", ToolTipText: "Check GitHub for COLT releases", OnClicked: func() {
 						if err := showUpdates(mainWindow); err != nil {
 							walk.MsgBox(mainWindow, "COLT", "The update window could not open.", walk.MsgBoxIconError)

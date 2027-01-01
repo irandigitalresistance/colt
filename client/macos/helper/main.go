@@ -36,6 +36,9 @@ func main() {
 }
 
 func run(args []string) error {
+	if len(args) > 0 && args[0] == "diagnostics" {
+		return reports(args[1:])
+	}
 	if len(args) > 0 && args[0] == "updates" {
 		return updates(args[1:])
 	}
@@ -80,7 +83,7 @@ func run(args []string) error {
 	if (len(args) == 2 && args[0] == "connect") || (len(args) == 1 && args[0] == "disconnect") {
 		return change(args)
 	}
-	return errors.New("choose status, import, test-all-methods, updates, connect or disconnect")
+	return errors.New("choose status, import, test-all-methods, diagnostics, updates, connect or disconnect")
 }
 
 func status() (desktopvpn.State, error) {

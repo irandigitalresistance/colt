@@ -40,7 +40,7 @@ public final class VpnTestActivity extends Activity {
     private LinearLayout body;
     private ScrollView scroll;
     private TextView results, status, overview, isp, echo;
-    private Button copy, review, lookup, ping, save;
+    private Button longTest, copy, review, lookup, ping, save;
     private ProgressBar progress;
     private Spinner provider, location;
     private CheckBox shareOperator;
@@ -92,6 +92,8 @@ public final class VpnTestActivity extends Activity {
         review = action(actions, "Network report", true, this::openReview);
         copy.setEnabled(false);
         review.setEnabled(false);
+        longTest = action(footer, "Generate Diagnostics", false, () -> startActivity(new Intent(this, DiagnosticsActivity.class)));
+        longTest.setEnabled(false);
         action(footer, "Close", false, this::finish);
         worker.execute(this::runTests);
     }
@@ -117,6 +119,7 @@ public final class VpnTestActivity extends Activity {
                     results.setText(test.optString("text"));
                     copy.setEnabled(true);
                     review.setEnabled(true);
+                    longTest.setEnabled(true);
                     if (observed.optString("handover").equals("changed")) message("Network changed during this test.");
                 });
             }
@@ -268,6 +271,7 @@ public final class VpnTestActivity extends Activity {
         if (ping != null) ping.setEnabled(!busy);
         save.setEnabled(!busy);
         review.setEnabled(!busy);
+        longTest.setEnabled(!busy);
     }
 
     private void preview() {
