@@ -32,6 +32,17 @@ The Android **0.0.22** release only accepts version 1 VPN files. For a multi-met
 
 If the picker opens on an empty **Recent** screen, use its menu to open **Downloads**. Import works offline. A successful import confirms the app can read the file. The connection test checks whether the gateway responds on your network. Share results privately and keep the profile itself out of screenshots and reports.
 
+### Update COLT on Android
+
+The update button is available in **0.0.26** and later. If you have an earlier version, [download the signed Android APK](https://github.com/irandigitalresistance/colt/releases/download/v0.0.26/COLT-0.0.26-Android.apk) and install it over your existing app to keep your `.colt` profile. You can get future updates from the home screen.
+
+1. Tap **Check for updates** on the home screen. COLT shows your installed version and the latest stable release on GitHub.
+2. Tap **Download** next to the version you want. **All versions** lists earlier stable Android releases too. Keep this screen open while the APK downloads.
+3. After verification, tap **Install update** for a newer version. If Android asks, allow installs from COLT, return to the app and confirm the update. You can revoke that permission afterwards. Installing may interrupt your VPN.
+4. To keep a copy instead, tap **Save APK** and pick a folder. For the same or an older version, saving is the only option.
+
+Checks start only when you tap the button. GitHub and its download service can see your connection’s public IP address. COLT sends no profile, diagnostic report or credentials. The app checks the file size, GitHub SHA-256 checksum, package name, version and Android signing certificate before offering the APK. If verification fails, retry on a stable connection. Keep your current installation if the signature differs.
+
 ### Live VPN diagnostics on Android 0.0.25
 
 When your internet stops working, keep COLT connected, open COLT, press Export VPN Diagnostics, and share the generated file with me.

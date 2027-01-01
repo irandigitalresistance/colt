@@ -158,7 +158,12 @@ public final class MainActivity extends Activity {
         top.setBackgroundColor(NAVY);
         top.setPadding(dp(20), dp(15), dp(20), dp(16));
         outer.addView(top);
-        top.addView(text("COLT", 30, Color.WHITE, true));
+        LinearLayout title = horizontal(top);
+        title.addView(text("COLT", 30, Color.WHITE, true), new LinearLayout.LayoutParams(0, -2, 1));
+        Button updates = button("Check for updates", false,
+                () -> startActivity(new Intent(this, UpdateActivity.class)));
+        updates.setContentDescription("Check for updates on GitHub");
+        title.addView(updates);
         top.addView(text("VPN and transfers · " + BuildConfig.VERSION_NAME, 14, Color.rgb(183, 206, 220), false));
 
         ScrollView scroll = new ScrollView(this);

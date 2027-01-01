@@ -2,6 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
 
@@ -18,6 +19,13 @@
             android:exported="false">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/diagnostic_paths" />
         </provider>
+        <provider android:name=".UpdateActivity$ApkProvider"
+            android:authorities="${applicationId}.updates" android:grantUriPermissions="true"
+            android:exported="false">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths" />
+        </provider>
+        <activity android:name=".UpdateActivity" android:exported="false"
+            android:configChanges="keyboardHidden|orientation|screenSize" />
         <activity android:name=".VpnActivity" android:exported="false" android:process=":vpn"
             android:configChanges="keyboardHidden|orientation|screenSize" />
         <!-- Android grants systemExempted eligibility to approved VPN apps.
