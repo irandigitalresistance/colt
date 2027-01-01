@@ -197,6 +197,16 @@ The server shows the VPN transport and each peer's handshake and byte counts, pl
 
 You can also run the gateway directly on Linux. Install `wireguard-tools`, `iproute2` and `nftables`, enable forwarding in the gateway's network namespace, and use the same `vpn init`, `vpn enroll` and `vpn serve` commands. Set `--egress` to the interface used to reach the internet. Use `--ipv6-egress` at initialization if the gateway has an IPv6 uplink and IPv6 forwarding is enabled. The phone sends both address families into the VPN while connected.
 
+### Update COLT on Windows and macOS
+
+Starting with desktop version **0.0.27**, select **Check for updates** on the main screen. You can do this without a VPN profile. COLT shows the installed version and selects the newest stable [GitHub release](https://github.com/irandigitalresistance/colt/releases) that includes a build for your computer. An Android-only release won’t appear in the list.
+
+1. Choose a **Version**. Select **Release notes** to read what changed.
+2. Select **Download**. Windows picks the x64 or ARM64 executable automatically. The Mac ZIP includes both Apple silicon and Intel builds. You can cancel or retry.
+3. Use **Show in Explorer** or **Show in Finder** to find the verified file in **Downloads**. Existing files are kept. To switch versions, disconnect the VPN and quit COLT first. On Windows, open the new EXE. On Mac, unzip the archive and move **COLT.app** to Applications.
+
+COLT checks the size, SHA-256 checksum published by GitHub and package format before saving. It never opens the downloaded file or replaces the app automatically. GitHub and its download service can see your public IP address when you check for or download updates. Your profile and diagnostic reports stay on the device.
+
 ### Windows and macOS with version 1 profiles
 
 Both desktop clients import the same `.colt` profile used by **Device VPN** on Android. Move one profile between devices, or issue a separate `.colt` profile for each device that will connect at the same time.

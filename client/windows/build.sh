@@ -6,7 +6,7 @@ colt_output="$colt_root/build/clients/windows"
 mkdir -p "$colt_root/.work" "$colt_output"
 colt_stage=$(mktemp -d "$colt_root/.work/windows-build.XXXXXX")
 trap 'rm -rf "$colt_stage"' EXIT
-cp backend.go main.go go.mod go.sum COLT.exe.manifest versioninfo.json "$colt_stage/"
+cp backend.go main.go updates.go go.mod go.sum COLT.exe.manifest versioninfo.json "$colt_stage/"
 cd "$colt_stage"
 go run github.com/josephspurrier/goversioninfo/cmd/goversioninfo@v1.7.0 \
     -platform-specific -manifest COLT.exe.manifest versioninfo.json

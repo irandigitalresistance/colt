@@ -16,7 +16,7 @@ for colt_arch in arm64 amd64; do
     CGO_ENABLED=0 GOOS=darwin GOARCH=$colt_arch go build -tags with_gvisor,with_quic -trimpath -buildvcs=false \
         -o "$colt_stage/helper-$colt_arch" ./client/macos/helper
     xcrun swiftc -O -parse-as-library -target "$colt_target-apple-macosx13.0" \
-        -module-name COLT client/macos/app/COLT.swift -o "$colt_stage/app-$colt_arch"
+        -module-name COLT client/macos/app/*.swift -o "$colt_stage/app-$colt_arch"
 done
 lipo -create "$colt_stage/helper-arm64" "$colt_stage/helper-amd64" -output "$colt_app/Contents/MacOS/colt-macos"
 lipo -create "$colt_stage/app-arm64" "$colt_stage/app-amd64" -output "$colt_app/Contents/MacOS/COLT"

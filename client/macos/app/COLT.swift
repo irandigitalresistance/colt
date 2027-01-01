@@ -146,6 +146,7 @@ private final class ClientModel: ObservableObject {
 @main
 struct COLTApplication: App {
     @StateObject private var model = ClientModel()
+    @State private var showingUpdates = false
 
     var body: some Scene {
         WindowGroup("COLT") {
@@ -156,7 +157,12 @@ struct COLTApplication: App {
                         .foregroundStyle(Color.accentColor)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("COLT").font(.largeTitle.bold())
+                        HStack {
+                            Text("COLT").font(.largeTitle.bold())
+                            Spacer()
+                            Button("Check for updates") { showingUpdates = true }
+                                .help("Check GitHub for COLT releases")
+                        }
                         Text("Device VPN · Automatic fallback with multi-method profiles").foregroundStyle(.secondary)
                     }
                 }
@@ -222,6 +228,9 @@ struct COLTApplication: App {
             }
             .padding(26)
             .frame(width: 480)
+            .sheet(isPresented: $showingUpdates) {
+                UpdateSheet()
+            }
             .task {
                 while !Task.isCancelled {
                     await model.refresh()
@@ -230,5 +239,11 @@ struct COLTApplication: App {
             }
         }
         .windowResizability(.contentSize)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for updates…") { showingUpdates = true }
+                    .disabled(showingUpdates)
+            }
+        }
     }
 }

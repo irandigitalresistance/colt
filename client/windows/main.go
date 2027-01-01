@@ -115,7 +115,18 @@ func window() error {
 		Size: declarative.Size{Width: 550, Height: 370}, MinSize: declarative.Size{Width: 510, Height: 335},
 		Layout: declarative.VBox{Margins: declarative.Margins{Left: 26, Top: 24, Right: 26, Bottom: 24}, Spacing: 13},
 		Children: []declarative.Widget{
-			declarative.Label{Text: "COLT", Font: declarative.Font{Family: "Segoe UI", PointSize: 24, Bold: true}},
+			declarative.Composite{
+				Layout: declarative.HBox{MarginsZero: true},
+				Children: []declarative.Widget{
+					declarative.Label{Text: "COLT", Font: declarative.Font{Family: "Segoe UI", PointSize: 24, Bold: true}},
+					declarative.HSpacer{},
+					declarative.PushButton{Text: "Check for updates", ToolTipText: "Check GitHub for COLT releases", OnClicked: func() {
+						if err := showUpdates(mainWindow); err != nil {
+							walk.MsgBox(mainWindow, "COLT", "The update window could not open.", walk.MsgBoxIconError)
+						}
+					}},
+				},
+			},
 			declarative.Label{Text: "Device VPN · Automatic fallback with multi-method profiles"},
 			declarative.VSpacer{Size: 8},
 			declarative.Label{AssignTo: &stateLabel, Text: "Checking VPN state…", Font: declarative.Font{PointSize: 14, Bold: true}},
