@@ -703,9 +703,11 @@
       "name": "Nova Tunneling",
       "family": "Nova Tunneling",
       "source": "https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/Nova%20Tunneling/README.md",
-      "status": "requires-runtime",
-      "routes": [],
-      "note": "The existing project depends on a signaling and meeting service. A self-contained pair cannot exercise that service."
+      "status": "protocol",
+      "routes": [
+        "bale"
+      ],
+      "note": "COLT uses authorized Meet data channels with its own authenticated framing. Both participants need separate room grants. Local LiveKit tests cover TCP and UDP. Live BALE availability and Nova client interoperability are unverified."
     }
   ],
   "simulator": [

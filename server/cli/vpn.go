@@ -15,7 +15,7 @@ import (
 
 func vpnCommand(ctx context.Context, args []string) error {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
-		fmt.Println("colt-server vpn <methods|init|enroll|revoke|serve> [options]")
+		fmt.Println("colt-server vpn <methods|paths|init|enroll|enable-ech|pair-bale|unpair-bale|revoke|serve> [options]")
 		return nil
 	}
 	flags := command.Flags("colt-server vpn " + args[0])
@@ -23,6 +23,19 @@ func vpnCommand(ctx context.Context, args []string) error {
 	switch args[0] {
 	case "methods":
 		return command.Output("", multipath.Methods())
+	case "paths":
+		return command.Output("", multipath.PathMethods())
+	case "enable-ech":
+		label := flags.String("client", "", "existing enrolled client label")
+		if err := command.Parse(flags, args[1:]); err != nil {
+			return err
+		}
+		public, err := vpn.EnableECH(*root, *label)
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Println(string(public))
+		return err
 	case "init":
 		methods := flags.String("methods", "", "all or ordered comma-separated IDs for a v2 profile, empty for legacy WireGuard")
 		allow := flags.String("allow", "", "permitted v2 destination IPv4 CIDRs, comma separated, empty for verification only")
@@ -59,6 +72,23 @@ func vpnCommand(ctx context.Context, args []string) error {
 			return vpn.ChangeMulti(*root, *label, *out, false)
 		}
 		return vpn.Enroll(ctx, *root, *label, *out)
+	case "pair-bale", "unpair-bale":
+		client := flags.String("client", "", "enrolled client label")
+		var grant string
+		if args[0] == "pair-bale" {
+			flags.StringVar(&grant, "grant", "", "private server meeting grant file")
+		}
+		if err := command.Parse(flags, args[1:]); err != nil {
+			return err
+		}
+		if args[0] == "pair-bale" && grant == "" {
+			return errors.New("pass a private server grant with --grant")
+		}
+		if err := vpn.PairMeeting(*root, *client, grant); err != nil {
+			return err
+		}
+		fmt.Println("Updated the private BALE grant. Start or restart the gateway to apply it.")
+		return nil
 	case "revoke":
 		label := flags.String("client", "", "client label to revoke")
 		if err := command.Parse(flags, args[1:]); err != nil {
@@ -77,7 +107,7 @@ func vpnCommand(ctx context.Context, args []string) error {
 		}
 		return vpn.Serve(ctx, *root, func() { fmt.Println("COLT WireGuard/UDP gateway ready") })
 	default:
-		return errors.New("choose vpn init, enroll, revoke or serve")
+		return errors.New("choose vpn methods, init, enroll, pair-bale, unpair-bale, revoke or serve")
 	}
 }
 

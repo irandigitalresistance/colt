@@ -10,6 +10,8 @@ import (
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/irandigitalresistance/colt/internal/meettest"
 )
 
 func TestRoundtrip(t *testing.T) {
@@ -17,24 +19,30 @@ func TestRoundtrip(t *testing.T) {
 		t.Skip("integration")
 	}
 	addr := netip.MustParseAddr("127.0.0.1")
-	p, s, err := Issue("sample", addr, addr, 48020, IDs(), nil)
+	p, s, err := Issue("sample", addr, addr, 48020, integrationIDs(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	server, err := Listen(t.Context(), s)
+	cc, sc := meettest.Pair(t, "sample")
+	server, err := Listen(sc, s)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer server.Close()
-	c, err := open(t.Context(), p, nil)
+	c, err := open(cc, p, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer c.Close()
-	for _, item := range Methods() {
+	for _, id := range integrationIDs() {
+		item, _ := find(id)
 		t.Run(item.ID, func(t *testing.T) {
 			for _, n := range item.networks() {
-				ctx, stop := context.WithTimeout(t.Context(), 2*time.Second)
+				timeout := 2 * time.Second
+				if item.ID == "bale" {
+					timeout = 8 * time.Second
+				}
+				ctx, stop := context.WithTimeout(t.Context(), timeout)
 				if err := c.check(ctx, item.ID, n); err != nil {
 					t.Errorf("%s %s: %v", item.ID, n, err)
 				}

@@ -13,6 +13,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/irandigitalresistance/colt/internal/meettest"
 )
 
 // Reproduce a gateway closing an established stream after the first reply.
@@ -82,11 +84,12 @@ func TestStabilityAllConfigured(t *testing.T) {
 		t.Skip("integration")
 	}
 	addr := netip.MustParseAddr("127.0.0.1")
-	p, cfg, err := Issue("sample", addr, addr, 49110, IDs(), nil)
+	p, cfg, err := Issue("sample", addr, addr, 49110, integrationIDs(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv, err := Listen(t.Context(), cfg)
+	cc, sc := meettest.Pair(t, "sample")
+	srv, err := Listen(sc, cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +106,7 @@ func TestStabilityAllConfigured(t *testing.T) {
 		log = json.NewEncoder(f)
 	}
 	runs := map[string][]Sample{}
-	err = watch(t.Context(), p, duration, interval, func(s Sample) {
+	err = watch(cc, p, duration, interval, func(s Sample) {
 		if log != nil {
 			log.Encode(s)
 		}
@@ -113,7 +116,8 @@ func TestStabilityAllConfigured(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, m := range Methods() {
+	for _, id := range integrationIDs() {
+		m, _ := find(id)
 		for _, n := range m.networks() {
 			key := m.ID + "/" + n
 			rows := runs[key]

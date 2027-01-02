@@ -8,6 +8,7 @@ import (
 	"errors"
 	"io"
 	"net"
+	"strings"
 	"sync"
 	"time"
 )
@@ -63,6 +64,21 @@ type Sample struct {
 	Session  int    `json:"session"`
 	Reused   bool   `json:"reused"`
 	Mode     string `json:"mode"`
+}
+
+// Skipped distinguishes a local enrollment issue from a failed path.
+func (s Sample) Skipped() bool {
+	if strings.HasPrefix(s.Method, socksPrefix) && s.Result == "proxy-unavailable" {
+		return true
+	}
+	if s.Method != "bale" {
+		return false
+	}
+	switch s.Result {
+	case "meeting-required", "meeting-invalid", "meeting-expired", "data-disabled":
+		return true
+	}
+	return false
 }
 
 type streamCheck struct {
@@ -123,7 +139,7 @@ func (p *streamCheck) exchange(ctx context.Context, s *Sample) error {
 	// masque-go v0.7.0 keeps an expired read context when the next
 	// deadline is set after an idle period. The close timer above also
 	// bounds the datagram read, without poisoning the next sample.
-	if p.id != "connect-udp" {
+	if baseID(p.id) != "connect-udp" {
 		conn.SetDeadline(end)
 	}
 	size := packetSize
@@ -182,7 +198,7 @@ func (p *streamCheck) exchange(ctx context.Context, s *Sample) error {
 // Keep successes open between samples. A failed path is retried independently.
 // Calls to emit are serialized. No system routes, selector, or user traffic.
 func Watch(ctx context.Context, p Profile, duration time.Duration, emit func(Sample)) error {
-	return watch(ctx, p, duration, watchInterval, emit)
+	return watch(ctx, p.WithMeeting(ctx, "client"), duration, watchInterval, emit)
 }
 
 func watch(ctx context.Context, p Profile, duration, interval time.Duration, emit func(Sample)) error {
@@ -202,7 +218,14 @@ func watch(ctx context.Context, p Profile, duration, interval time.Duration, emi
 	var record sync.Mutex
 	slots := make(chan struct{}, 16)
 	order := 0
-	for _, route := range p.Routes {
+	hasProxy := p.LocalSOCKS && proxyAvailable()
+	for _, route := range p.Paths() {
+		if strings.HasPrefix(route.ID, socksPrefix) && !hasProxy {
+			record.Lock()
+			emit(Sample{Method: route.ID, Protocol: "tcp", Seq: 1, Stage: "open", Mode: "unknown", Result: "proxy-unavailable"})
+			record.Unlock()
+			continue
+		}
 		spec, _ := find(route.ID)
 		for _, network := range spec.networks() {
 			probe := streamCheck{client: c, id: route.ID, network: network, mode: "unknown"}
@@ -235,7 +258,7 @@ func watch(ctx context.Context, p Profile, duration, interval time.Duration, emi
 					record.Lock()
 					emit(s)
 					record.Unlock()
-					if !due.Before(end) || !time.Now().Before(end) {
+					if s.Skipped() || !due.Before(end) || !time.Now().Before(end) {
 						return
 					}
 					step := interval

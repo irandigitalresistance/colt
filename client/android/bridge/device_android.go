@@ -19,5 +19,5 @@ func (s *Session) RunDevice(data []byte, device Device) error {
 		return err
 	}
 	defer finish()
-	return multipath.ConnectPhone(ctx, p, device)
+	return multipath.ConnectPhone(s.meeting(ctx), p, device)
 }

@@ -19,6 +19,7 @@ import (
 )
 
 type sshOptions struct {
+	Detour   string     `json:"detour,omitempty"`
 	User     string     `json:"user"`
 	Password string     `json:"password"`
 	Server   netip.Addr `json:"server"`
@@ -35,7 +36,7 @@ type sshOutbound struct {
 }
 
 func newSSH(ctx context.Context, _ adapter.Router, _ log.ContextLogger, tag string, opt sshOptions) (adapter.Outbound, error) {
-	d, err := dialer.New(ctx, option.DialerOptions{}, false)
+	d, err := dialer.New(ctx, option.DialerOptions{Detour: opt.Detour}, false)
 	if err != nil {
 		return nil, err
 	}

@@ -17,7 +17,15 @@ final class LiveSchema {
     private static final Set<String> FLAGS = words("validated captive roaming metered proxy ipv4_default ipv6_default " +
             "power_save doze interactive exempt restricted foreground handshake active");
     private static final Set<String> METHODS = words("wireguard openvpn-tcp openvpn-udp shadowsocks shadowsocks-2022 " +
-            "hysteria2 hysteria tuic https-connect ssh vless-tls vless-ws vless-http vless-grpc vless-httpupgrade vless-quic vmess-tls vmess-ws vmess-http vmess-grpc vmess-httpupgrade vmess-quic trojan-tls trojan-ws trojan-http trojan-grpc trojan-httpupgrade trojan-quic connect-udp connect-ip openconnect amneziawg-go naive-h2 naive-h3 offline none");
+            "hysteria2 hysteria tuic https-connect ssh vless-tls vless-ws vless-http vless-grpc vless-httpupgrade vless-quic vmess-tls vmess-ws vmess-http vmess-grpc vmess-httpupgrade vmess-quic trojan-tls trojan-ws trojan-http trojan-grpc trojan-httpupgrade trojan-quic connect-udp connect-ip openconnect amneziawg-go naive-h2 naive-h3 bale offline none " +
+            "socks-shadowsocks socks-shadowsocks-2022 ech-hysteria2 ech-hysteria ech-tuic ech-https-connect " +
+            "socks-https-connect socks-ssh ech-vless-tls socks-vless-tls ech-vless-ws socks-vless-ws ech-vless-http " +
+            "socks-vless-http ech-vless-grpc socks-vless-grpc ech-vless-httpupgrade socks-vless-httpupgrade " +
+            "ech-vless-quic ech-vmess-tls socks-vmess-tls ech-vmess-ws socks-vmess-ws ech-vmess-http socks-vmess-http " +
+            "ech-vmess-grpc socks-vmess-grpc ech-vmess-httpupgrade socks-vmess-httpupgrade ech-vmess-quic " +
+            "ech-trojan-tls socks-trojan-tls ech-trojan-ws socks-trojan-ws ech-trojan-http socks-trojan-http " +
+            "ech-trojan-grpc socks-trojan-grpc ech-trojan-httpupgrade socks-trojan-httpupgrade ech-trojan-quic " +
+            "ech-connect-udp ech-connect-ip ech-naive-h2 socks-naive-h2 ech-naive-h3");
     static {
         FIELDS.put("health", "protocol method role " + CHECK);
         FIELDS.put("dns", CHECK);
@@ -39,7 +47,7 @@ final class LiveSchema {
         ENUM.put("protocol", words("tcp udp"));
         ENUM.put("role", words("active candidate retry"));
         ENUM.put("reason", words("initial recovered active_check_failed no_healthy_route legacy snapshot"));
-        ENUM.put("result", words("ok timeout refused reset unreachable transport dns_error no_answer nxdomain servfail truncated"));
+        ENUM.put("result", words("ok timeout refused reset unreachable transport meeting-required meeting-invalid meeting-expired data-disabled meeting-unavailable peer-unavailable gateway-auth dns_error no_answer nxdomain servfail truncated"));
         ENUM.put("state", words("starting running stopping stopped revoked failed denied requested ready lost available " +
                 "foreground background vpn_open vpn_close blocked unblocked"));
         ENUM.put("process", words("app methods vpn"));

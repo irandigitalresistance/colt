@@ -39,7 +39,7 @@ private final class ClientModel: ObservableObject {
 
     func chooseProfile() {
         let picker = NSOpenPanel()
-        picker.message = "Choose the .colt profile from your COLT gateway."
+        picker.message = "Choose your .colt profile or private BALE grant. Importing the profile again clears the grant."
         picker.allowedContentTypes = [UTType(filenameExtension: "colt") ?? .data]
         picker.canChooseDirectories = false
         picker.allowsMultipleSelection = false

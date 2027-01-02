@@ -37,7 +37,7 @@ type Spec struct {
 }
 
 func (s Spec) networks() []string {
-	if s.ID == "connect-udp" {
+	if baseID(s.ID) == "connect-udp" {
 		return []string{"udp"}
 	}
 	if s.UDP {
@@ -72,12 +72,16 @@ var specs = func() []Spec {
 	items = append(items, Spec{"openconnect", "openconnect", "cstp", true})
 	items = append(items, Spec{"amneziawg-go", "wireguard", "amneziawg-go", true})
 	items = append(items, Spec{"naive-h2", "naive", "h2", false}, Spec{"naive-h3", "naive", "h3", false})
+	items = append(items, Spec{"bale", "bale", "meet-data", true})
 	return items
 }()
 
 func Methods() []Spec { return slices.Clone(specs) }
+
+var pathSpecs = PathMethods()
+
 func find(id string) (Spec, bool) {
-	for _, s := range specs {
+	for _, s := range pathSpecs {
 		if s.ID == id {
 			return s, true
 		}
@@ -97,7 +101,7 @@ func CheckIDs(ids []string) error {
 	}
 	seen := map[string]bool{}
 	for _, id := range ids {
-		if _, ok := find(id); !ok || seen[id] {
+		if _, ok := find(id); !ok || baseID(id) != id || seen[id] {
 			return errors.New("unknown or repeated method ID")
 		}
 		seen[id] = true
@@ -120,14 +124,17 @@ type Profile struct {
 	DNS         netip.Addr `json:"dns"`
 	Certificate string     `json:"certificate"`
 	Routes      []Route    `json:"methods"`
+	ECH         string     `json:"ech_config,omitempty"`
+	LocalSOCKS  bool       `json:"local_socks,omitempty"`
 }
 
 // ServerConfig stays on the gateway. Never put its TLS or WireGuard private
 // key in the exported profile.
 type ServerConfig struct {
 	Profile
-	Key   string         `json:"tls_key"`
-	Allow []netip.Prefix `json:"allow"`
+	Key    string         `json:"tls_key"`
+	ECHKey string         `json:"ech_key,omitempty"`
+	Allow  []netip.Prefix `json:"allow"`
 }
 
 var labelRE = regexp.MustCompile("^[a-z0-9][a-z0-9-]{0,62}$")
@@ -154,7 +161,7 @@ func Parse(raw []byte) (Profile, error) {
 }
 func goodIP(ip netip.Addr) bool { return ip.Is4() && (ip.IsGlobalUnicast() || ip.IsLoopback()) }
 func (p Profile) Validate() error {
-	if p.Kind != "colt-vpn" || p.Version != 2 || !labelRE.MatchString(p.Label) || !goodIP(p.Gateway) || !goodIP(p.DNS) {
+	if (p.ECH != "" && !validECH(p.ECH)) || p.Kind != "colt-vpn" || p.Version != 2 || !labelRE.MatchString(p.Label) || !goodIP(p.Gateway) || !goodIP(p.DNS) {
 		return ErrProfile
 	}
 	block, rest := pem.Decode([]byte(p.Certificate))
@@ -241,8 +248,8 @@ func Issue(label string, gateway, dns netip.Addr, first int, ids []string, allow
 	if err != nil {
 		return client, server, err
 	}
-	client = Profile{"colt-vpn", 2, label, gateway, dns, cert, nil}
-	server = ServerConfig{client, key, slices.Clone(allow)}
+	client = Profile{Kind: "colt-vpn", Version: 2, Label: label, Gateway: gateway, DNS: dns, Certificate: cert}
+	server = ServerConfig{Profile: client, Key: key, Allow: slices.Clone(allow)}
 	for i, id := range ids {
 		var random [32]byte
 		rand.Read(random[:])

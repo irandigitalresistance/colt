@@ -2,13 +2,16 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
+	"github.com/irandigitalresistance/colt/internal/bale"
 	"github.com/irandigitalresistance/colt/internal/command"
 	"github.com/irandigitalresistance/colt/internal/diagnostics"
 	"github.com/irandigitalresistance/colt/internal/disk"
@@ -22,7 +25,7 @@ import (
 	"github.com/irandigitalresistance/colt/methods"
 )
 
-const usage = "colt-client <connect|test-all-methods|generate-diagnostics|check|run|logs|report|matrix|catalog|version> [options]"
+const usage = "colt-client <enhance|connect|test-all-methods|generate-diagnostics|check|run|logs|report|matrix|catalog|version> [options]"
 
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -36,8 +39,11 @@ func run(ctx context.Context, args []string) error {
 		return nil
 	}
 	switch args[0] {
+	case "enhance":
+		return enhanceProfile(args[1:])
 	case "generate-diagnostics":
 		flags := command.Flags("colt-client generate-diagnostics")
+		grant := flags.String("bale-grant", "", "optional private client BALE meeting grant")
 		file := flags.String("profile", "", "private VPN .colt configuration (disconnect the VPN first)")
 		dir := flags.String("output", ".colt-client/diagnostics", "private report folder (keeps newest three ZIPs)")
 		minutes := flags.Int("minutes", 5, "observation period, 5 or 10 minutes")
@@ -50,7 +56,7 @@ func run(ctx context.Context, args []string) error {
 		if err != nil {
 			return errors.New("could not read the .colt profile")
 		}
-		path, err := diagnostics.Run(ctx, data, *dir, diagnostics.Options{Minutes: *minutes, ISP: *isp, Echo: *echo, Progress: func(msg string) { fmt.Fprintln(os.Stderr, msg) }})
+		path, err := diagnostics.Run(bale.WithFile(ctx, *grant), data, *dir, diagnostics.Options{Minutes: *minutes, ISP: *isp, Echo: *echo, Progress: func(msg string) { fmt.Fprintln(os.Stderr, msg) }})
 		if err != nil {
 			return err
 		}
@@ -58,6 +64,7 @@ func run(ctx context.Context, args []string) error {
 		return nil
 	case "connect":
 		flags := command.Flags("colt-client connect")
+		grant := flags.String("bale-grant", "", "optional private client BALE meeting grant")
 		file := flags.String("profile", "", "private v2 .colt configuration")
 		port := flags.Uint("local-port", 0, "use a local SOCKS5 listener on 127.0.0.1 instead of device routing")
 		if err := command.Parse(flags, args[1:]); err != nil {
@@ -74,7 +81,7 @@ func run(ctx context.Context, args []string) error {
 		if err != nil {
 			return err
 		}
-		return multipath.Connect(ctx, p, uint16(*port), func(s multipath.Selection) { fmt.Println(s.String()) })
+		return multipath.Connect(bale.WithFile(ctx, *grant), p, uint16(*port), func(s multipath.Selection) { fmt.Println(s.String()) })
 	case "test-all-methods", "check", "run":
 		return client(ctx, args[0], args[1:])
 	case "report":
@@ -100,6 +107,10 @@ func client(ctx context.Context, action string, args []string) error {
 	name := flags.String("experiment", "demo", "experiment label")
 	dest := flags.String("output", "", "write result JSON to a file")
 	logMax := flags.Int64("log-max-mb", 0, "retained event limit in decimal MB (default 50)")
+	var grant string
+	if action == "test-all-methods" {
+		flags.StringVar(&grant, "bale-grant", "", "optional private client BALE meeting grant")
+	}
 	var id, direction, condition, paths *string
 	var size *int64
 	var timeout, retry, pace, deadline *time.Duration
@@ -133,7 +144,7 @@ func client(ctx context.Context, action string, args []string) error {
 			if err != nil {
 				return err
 			}
-			report, err := multipath.TestAll(ctx, p)
+			report, err := multipath.TestAll(bale.WithFile(ctx, grant), p)
 			if err != nil {
 				return err
 			}
@@ -262,4 +273,49 @@ func matrix(args []string) error {
 		return err
 	}
 	return command.Output(*dest, p)
+}
+
+// enhanceProfile never modifies the enrollment or the original .colt.
+// Existing apps can continue to use their original profiles.
+func enhanceProfile(args []string) error {
+	flags := command.Flags("colt-client enhance")
+	source := flags.String("profile", "", "existing private v2 profile")
+	config := flags.String("ech", "", "trusted public output of colt-server vpn enable-ech")
+	socks := flags.Bool("local-socks", false, "include optional TCP paths through a trusted SOCKS5 companion on 127.0.0.1:9050")
+	out := flags.String("output", "", "new .colt file")
+	if err := command.Parse(flags, args); err != nil {
+		return err
+	}
+	if filepath.Ext(*out) != ".colt" || (*config == "" && !*socks) {
+		return errors.New("pass a new --output .colt file and --ech or --local-socks")
+	}
+	data, err := vpnprofile.Read(*source)
+	if err != nil {
+		return errors.New("could not read source profile")
+	}
+	p, err := multipath.Parse(data)
+	if err != nil {
+		return err
+	}
+	var public []byte
+	if *config != "" {
+		public, err = vpnprofile.Read(*config)
+		if err != nil || len(public) == 0 {
+			return errors.New("could not read gateway ECH settings")
+		}
+	}
+	p, err = p.Enhance(public, *socks)
+	if err != nil {
+		return err
+	}
+	f, err := os.OpenFile(*out, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		return errors.New("use a new writable output file")
+	}
+	if err = errors.Join(json.NewEncoder(f).Encode(p), f.Sync(), f.Close()); err != nil {
+		os.Remove(*out)
+		return errors.New("could not save the new profile")
+	}
+	fmt.Printf("Saved %d paths over %d listeners. Keep the original file for previous versions.\n", len(p.Paths()), len(p.Routes))
+	return nil
 }

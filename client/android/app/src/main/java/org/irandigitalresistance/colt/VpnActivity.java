@@ -27,6 +27,7 @@ import com.wireguard.config.InetNetwork;
 
 import org.json.JSONObject;
 
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -60,6 +61,7 @@ public final class VpnActivity extends Activity {
     private boolean working;
     private boolean active;
     private Profile profile;
+    private long pairedMethods;
     private AtomicFile profileFile;
     private TextView enrollment;
     private TextView status;
@@ -70,7 +72,7 @@ public final class VpnActivity extends Activity {
     private Button testButton;
     private TextView testHint;
 
-    private record Profile(String label, Config config, int methods) { }
+    private record Profile(String label, Config config, int methods, boolean ech, boolean localProxy) { }
     private volatile String methodStatus = "";
     private volatile boolean possibleStall;
     private record Counters(boolean active, boolean handshake, long received, long sent) { }
@@ -87,7 +89,8 @@ public final class VpnActivity extends Activity {
         profileFile = new AtomicFile(new File(getFilesDir(), "vpn-profile.colt"));
         buildScreen();
         try (InputStream input = profileFile.openRead()) {
-            profile = parse(readProfile(input));
+            byte[] saved = readProfile(input);
+            profile = parse(saved, true);
         } catch (FileNotFoundException absent) {
             // The import button enrolls the first profile.
         } catch (Exception invalid) {
@@ -166,7 +169,7 @@ public final class VpnActivity extends Activity {
         column.addView(connectButton, action);
 
         importButton = new Button(this);
-        importButton.setText("Import VPN profile");
+        importButton.setText(getString(R.string.import_vpn_or_bale));
         importButton.setAllCaps(false);
         importButton.setOnClickListener(v -> {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -228,7 +231,25 @@ public final class VpnActivity extends Activity {
             }
             try (InputStream input = getContentResolver().openInputStream(uri)) {
                 byte[] bytes = readProfile(input);
-                Profile parsed = parse(bytes);
+                if ("colt-bale".equals(profileJson(bytes).optString("kind"))) {
+                    if (profile == null || profile.config() != null) {
+                        throw new ProfileError(getString(R.string.bale_needs_profile));
+                    }
+                    byte[] saved = profileFile.readFully();
+                    long count;
+                    try {
+                        count = ProfileProvider.request(this, "pair", saved, bytes).getLong("paired");
+                    } catch (Exception invalid) {
+                        throw new ProfileError(getString(R.string.bale_bad_grant));
+                    }
+                    finishWork(() -> {
+                        pairedMethods = count;
+                        feedback.setText(getString(R.string.bale_paired_hint));
+                    });
+                    return;
+                }
+                Profile parsed = parse(bytes, false);
+                ProfileProvider.request(this, "forget", null, null);
                 FileOutputStream output = profileFile.startWrite();
                 try {
                     output.write(bytes);
@@ -239,6 +260,7 @@ public final class VpnActivity extends Activity {
                 }
                 finishWork(() -> {
                     profile = parsed;
+                    pairedMethods = 0;
                     feedback.setText("VPN profile imported.");
                 });
             } catch (ProfileError error) {
@@ -278,10 +300,11 @@ public final class VpnActivity extends Activity {
     }
 
     static boolean isVpnProfile(byte[] bytes) throws Exception {
-        return "colt-vpn".equals(profileJson(bytes).optString("kind"));
+        String kind = profileJson(bytes).optString("kind");
+        return "colt-vpn".equals(kind) || "colt-bale".equals(kind);
     }
 
-    private static Profile parse(byte[] bytes) throws Exception {
+    private Profile parse(byte[] bytes, boolean restore) throws Exception {
         JSONObject json = profileJson(bytes);
         if (!"colt-vpn".equals(json.optString("kind"))) {
             throw new ProfileError("Select a VPN .colt file here. For a transfer profile, use Import profile on the home screen.");
@@ -311,7 +334,10 @@ public final class VpnActivity extends Activity {
                     throw new ProfileError("This VPN profile contains invalid methods. Request a fresh .colt file.");
                 }
             }
-            return new Profile(label, null, methods.length());
+            Bundle inspection = ProfileProvider.request(this, "inspect", bytes, null);
+            int pathCount = inspection.getInt("paths");
+            if (restore) pairedMethods = inspection.getLong("paired");
+            return new Profile(label, null, pathCount, json.has("ech_config"), json.optBoolean("local_socks"));
         }
         Config config = Config.parse(new ByteArrayInputStream(json.getString("wireguard").getBytes(StandardCharsets.UTF_8)));
         var local = config.getInterface();
@@ -327,7 +353,7 @@ public final class VpnActivity extends Activity {
         if (gateway.getEndpoint().isEmpty() || !gateway.getAllowedIps().equals(defaultRoutes)) {
             throw new IOException("Expected IPv4 and IPv6 default routes through the gateway");
         }
-        return new Profile(label, config, 1);
+        return new Profile(label, config, 1, false, false);
     }
 
     private void change(boolean connect) {
@@ -386,7 +412,8 @@ public final class VpnActivity extends Activity {
     }
 
     private Counters readCounters() {
-        if (profile != null && profile.config() == null) {
+        if (profile == null) return new Counters(false, false, 0, 0);
+        if (profile.config() == null) {
             File state = new File(getFilesDir(), "methods.status");
             methodStatus = "";
             long age = System.currentTimeMillis() - new File(getCacheDir(), "vpn-stall").lastModified();
@@ -460,8 +487,11 @@ public final class VpnActivity extends Activity {
 
     private void renderControls() {
         enrollment.setText(profile == null ? "Import a .colt profile from your gateway."
-                : "Profile " + profile.label() + "  ·  " + profile.methods()
-                + (profile.methods() == 1 ? " method" : " methods") + "  ·  All apps");
+                : "Profile " + profile.label() + "  ·  " + Math.max(pairedMethods, profile.methods())
+                + (profile.methods() == 1 ? " method" : " paths")
+                + (profile.ech() ? "  ·  ECH" : "")
+                + (profile.localProxy() ? "  ·  " + getString(R.string.local_companion) : "  ·  All apps")
+                + (pairedMethods > 0 ? "  ·  " + getString(R.string.bale_paired) : ""));
         connectButton.setText(active ? "Disconnect VPN" : "Connect VPN");
         connectButton.setEnabled(!working && (active || profile != null));
         importButton.setEnabled(!working && !active);

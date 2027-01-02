@@ -4,6 +4,12 @@
 
 A **version 2 VPN profile** gives the Linux CLI, Android, macOS and Windows clients one private `.colt` file for testing routes and switching between them. The original WireGuard profiles still work. A separate **transfer profile** runs repeatable file experiments on Android and the Linux CLI. COLT runs independently of the optional simulator.
 
+## What changed in 0.0.29
+
+You can keep your current `.colt` file. After the update, COLT checks both new connections and a connection it keeps open. If a route stops carrying data, the app looks for a working replacement. An existing app session may still need to reconnect.
+
+An [enhanced profile](docs/reliability.md) adds up to 26 encrypted TLS handshake options (ECH) and 20 optional routes through a local SOCKS5 proxy. With 34 original methods, that gives **80 choices**. Without a local proxy, expect **20 skipped**. COLT can choose a direct connection and the gateway address may be visible. Keep the original file for older apps. [Download the release](https://github.com/irandigitalresistance/colt/releases/tag/v0.0.29).
+
 For transfer experiments, the server provides two HTTPS listeners on separate ports. If one fails, the client can switch to the other and continue from the last verified position, even after a restart. Each client uses its own `.colt` profile and state directory. The server generates test files and verifies the received bytes.
 
 | Default listener | Port | Purpose |
@@ -26,15 +32,15 @@ For transfer experiments, the server provides two HTTPS listeners on separate po
 The Android **0.0.22** release only accepts version 1 VPN files. For a multi-method file use **0.0.23** or later. Check the version under **COLT** on the home screen.
 
 1. Save the private `.colt` attachment to **Downloads** on the phone.
-2. In COLT, tap **Open device VPN** → **Import VPN profile**. Open **Downloads** in the file picker and choose the file.
-3. Check the profile name and method count. A profile containing every current method shows **34 methods**.
+2. In COLT, tap **Open device VPN** → **Import VPN profile or BALE grant**. Open **Downloads** in the file picker and choose the file.
+3. Check the profile name and route count. A 34-method file stays at 34. With both optional features enabled, the same enrollment shows **80 paths**.
 4. While disconnected, tap **Test All Methods**. To use the VPN, close the results, tap **Connect VPN** and accept the Android prompt.
 
 If the picker opens on an empty **Recent** screen, use its menu to open **Downloads**. Import works offline. A successful import confirms the app can read the file. The connection test checks whether the gateway responds on your network. Share results privately and keep the profile itself out of screenshots and reports.
 
 ### Update COLT on Android
 
-The update button is available in **0.0.26** and later. If you have an earlier version, [download the signed Android APK](https://github.com/irandigitalresistance/colt/releases/download/v0.0.28/COLT-0.0.28-Android.apk) and install it over your existing app to keep your `.colt` profile. You can get future updates from the home screen.
+The update button is available in **0.0.26** and later. If you have an earlier version, [download the signed Android APK](https://github.com/irandigitalresistance/colt/releases/download/v0.0.29/COLT-0.0.29-Android.apk) and install it over your existing app to keep your `.colt` profile. You can get future updates from the home screen.
 
 1. Tap **Check for updates** on the home screen. COLT shows your installed version and the latest stable release on GitHub.
 2. Tap **Download** next to the version you want. **All versions** lists earlier stable Android releases too. Keep this screen open while the APK downloads.
@@ -45,7 +51,7 @@ Checks start only when you tap the button. GitHub and its download service can s
 
 ### Generate Diagnostics on Android, Windows and macOS
 
-If your connection works at first and then stalls, use **Generate Diagnostics** in COLT 0.0.28. Your existing VPN `.colt` profile still works.
+If your connection works at first and then stalls, use **Generate Diagnostics** in COLT 0.0.28 or later. Your existing VPN `.colt` profile still works.
 
 1. Disconnect the VPN. Open **Generate Diagnostics**, choose **5 minutes** or **10 minutes** and press **Start stability test**. Keep the app open and the device awake. **Stop & save** keeps completed checks if you need to finish early.
 2. COLT tries every method in your profile and sends small test messages to your gateway. It keeps checking after a failure. ISP lookup and three gateway pings are optional. The lookup shares your public IP with ipwho.is.
@@ -77,7 +83,9 @@ Import the VPN `.colt` profile, then choose **Test All Methods** on macOS, Windo
 
 ### Multi-method VPN profiles
 
-All **34 routes** come from [a review of 66 projects](docs/library.md). Twenty projects map to linked code or shared protocols. The count includes transport variants and a separately tested WireGuard implementation. Tools such as control panels and resolvers have other roles.
+**[BALE Meet](docs/bale.md)** is optional. Import the original VPN profile first, then import the separate private client grant to enable BALE. With a matching server grant, a full 34-method v2 profile can use all 35 methods without changing the file. Live BALE service access remains unverified. Local tests use a private LiveKit room.
+
+The **35 base methods** come from [a review of 66 projects](docs/library.md). Twenty-one projects map to linked code or shared protocols. The count includes transport variants and a separately tested WireGuard implementation. Tools such as control panels and resolvers have other roles.
 
 The client sends fresh data over each configured route and verifies the reply. A working backup cannot mask a failed check. The live VPN chooses separate TCP and UDP routes, switches when a path fails, and keeps checking after a complete outage. Applications may need to reopen existing connections.
 
@@ -103,7 +111,7 @@ colt-client test-all-methods --profile device.colt --output results.json
 
 ## Build on Linux
 
-Use Go 1.26 or later. The first client build downloads the WireGuard and networking dependencies pinned in `go.mod`.
+Use Go 1.26.8 or later. The first client build downloads the WireGuard and networking dependencies pinned in `go.mod`.
 
 ~~~sh
 git clone git@github.com:irandigitalresistance/colt.git
@@ -156,7 +164,7 @@ Copy only the matching `.colt` file to each client over a trusted channel and gi
 
 ## Build and connect the Android app
 
-Build on Linux or macOS with Go 1.26+, a JDK (17 or later), and the Android SDK. Install the Android API 36 platform, Platform-Tools and NDK 28.2.13676358 in Android Studio's SDK Manager. Set `ANDROID_HOME` if the SDK is installed outside its default location.
+Build on Linux or macOS with Go 1.26.8+, a JDK (17 or later), and the Android SDK. Install the Android API 36 platform, Platform-Tools and NDK 28.2.13676358 in Android Studio's SDK Manager. Set `ANDROID_HOME` if the SDK is installed outside its default location.
 
 ~~~sh
 ./scripts/build-android.sh

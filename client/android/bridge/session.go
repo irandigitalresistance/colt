@@ -157,7 +157,7 @@ func (s *Session) TestVPNDiagnostics(data []byte) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		report, err := multipath.TestAll(ctx, p)
+		report, err := multipath.TestAll(s.meeting(ctx), p)
 		if err != nil {
 			return "", err
 		}

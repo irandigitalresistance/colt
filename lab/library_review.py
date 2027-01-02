@@ -78,5 +78,5 @@ REVIEW = {
     "Remnawave Backend": ("management", [], "A control service for users, nodes and subscriptions. It has no client data channel of its own."),
     "OONI Probe CLI": ("measurement", [], "Measures network conditions. The local lab does not run public measurement campaigns."),
     "curl and libcurl": ("supporting-check", [], "The lab uses curl to verify a separate HTTPS transaction before and after fallback."),
-    "Nova Tunneling": ("requires-runtime", [], "The existing project depends on a signaling and meeting service. A self-contained pair cannot exercise that service."),
+    "Nova Tunneling": ("protocol", ["bale"], "COLT uses authorized Meet data channels with its own authenticated framing. Both participants need separate room grants. Local LiveKit tests cover TCP and UDP. Live BALE availability and Nova client interoperability are unverified."),
 }

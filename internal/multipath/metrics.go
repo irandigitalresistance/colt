@@ -13,6 +13,7 @@ import (
 // Count authenticated, routed flows, separately from health checks.
 // These counters have bounded cardinality. No addresses or payloads are kept.
 type RouteStats struct {
+	Meeting      string `json:"meeting,omitempty"`
 	Method       string `json:"method"`
 	StreamChecks uint64 `json:"tcp_checks"`
 	PacketChecks uint64 `json:"udp_checks"`
@@ -68,7 +69,11 @@ func (s *Server) Stats() []RouteStats {
 	result := make([]RouteStats, 0, len(s.metrics))
 	for _, id := range ids {
 		if c := s.metrics[id]; c != nil {
-			result = append(result, RouteStats{id, c.streamChecks.Load(), c.packetChecks.Load(), c.streams.Load(), c.packets.Load()})
+			row := RouteStats{Method: id, StreamChecks: c.streamChecks.Load(), PacketChecks: c.packetChecks.Load(), Streams: c.streams.Load(), Packets: c.packets.Load()}
+			if id == "bale" && s.meeting != nil {
+				row.Meeting = s.meeting.State()
+			}
+			result = append(result, row)
 		}
 	}
 	return result

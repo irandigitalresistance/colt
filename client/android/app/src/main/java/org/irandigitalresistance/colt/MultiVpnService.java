@@ -84,10 +84,14 @@ public final class MultiVpnService extends VpnService implements Device {
                 .setOnlyAlertOnce(true).setContentIntent(open).build();
     }
 
+    private boolean useCompanion;
+
     private void runDevice() {
         AtomicFile profile = new AtomicFile(new File(getFilesDir(), "vpn-profile.colt"));
         try (InputStream input = profile.openRead()) {
             byte[] data = VpnActivity.readProfile(input);
+            useCompanion = new org.json.JSONObject(new String(data, StandardCharsets.UTF_8))
+                    .optBoolean("local_socks", false);
             if (!stopping) session.runDevice(data, this);
         } catch (Exception error) {
             if (!stopping) Live.record("service", "state", "failed", "profile", 2);
@@ -100,9 +104,19 @@ public final class MultiVpnService extends VpnService implements Device {
 
     @Override public synchronized long openDevice(String dns) throws Exception {
         if (stopping) throw new IOException("Stopped");
-        device = new Builder().setSession("COLT").setMtu(1280)
+        Builder builder = new Builder().setSession("COLT").setMtu(1280)
                 .addAddress("10.252.0.1", 30).addAddress("fd8a:9a18:1234::1", 126)
-                .addRoute("0.0.0.0", 0).addRoute("::", 0).addDnsServer(dns).establish();
+                .addRoute("0.0.0.0", 0).addRoute("::", 0).addDnsServer(dns);
+        // Only the optional companion needs independent transport sockets.
+        // Never allow a profile to supply package names or URL endpoints.
+        if (useCompanion) {
+            try {
+                builder.addDisallowedApplication("org.torproject.android");
+            } catch (android.content.pm.PackageManager.NameNotFoundException absent) {
+                // All direct methods remain available without a companion.
+            }
+        }
+        device = builder.establish();
         if (device == null) throw new IOException("VPN permission required");
         established = true;
         Live.record("service", "state", "running", "profile", 2, "foreground", true, "mtu", 1280);

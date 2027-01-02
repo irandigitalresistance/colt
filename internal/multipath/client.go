@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/irandigitalresistance/colt/internal/bale"
 	"github.com/irandigitalresistance/colt/internal/methodtest"
 	box "github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/protocol/group"
@@ -34,6 +35,17 @@ func open(ctx context.Context, p Profile, in obj) (*Client, error) {
 	}
 	sub, cancel := context.WithCancel(ctx)
 	live, _ := ctx.Value(observerKey{}).(*liveStats)
+	for _, r := range p.Routes {
+		if r.ID == "bale" {
+			link := bale.New(sub, p.Label, r.Secret, p.Trust(), nil)
+			if in["type"] == "tun" {
+				link.Prepare(sub)
+			} else if in == nil {
+				link.Start()
+			}
+			sub = context.WithValue(sub, baleKey{}, link)
+		}
+	}
 	b, e := startBox(sub, p.clientOptions(in), nil)
 	if e != nil {
 		cancel()
@@ -115,11 +127,12 @@ func (c *Client) check(ctx context.Context, id, network string) error {
 // selector. A working backup must never conceal a failure of the named path.
 func TestAll(ctx context.Context, p Profile) (methodtest.Report, error) {
 	report := methodtest.NewReport()
+	p = p.WithMeeting(ctx, "client")
 	if err := p.Validate(); err != nil {
 		return report, err
 	}
 	if ctx.Err() != nil {
-		for _, r := range p.Routes {
+		for _, r := range p.Paths() {
 			report.Add(methodtest.Result{Method: r.ID, Outcome: "skipped", Detail: "Canceled."})
 		}
 		return report, nil
@@ -128,10 +141,21 @@ func TestAll(ctx context.Context, p Profile) (methodtest.Report, error) {
 	if err == nil {
 		defer c.Close()
 	}
-	for _, r := range p.Routes {
+	hasProxy := p.LocalSOCKS && proxyAvailable()
+	for _, r := range p.Paths() {
+		if strings.HasPrefix(r.ID, socksPrefix) && !hasProxy {
+			report.Add(methodtest.Result{Method: r.ID, Outcome: "skipped", Detail: "Local SOCKS5 companion unavailable."})
+			continue
+		}
 		if ctx.Err() != nil {
 			report.Add(methodtest.Result{Method: r.ID, Outcome: "skipped", Detail: "Canceled."})
 			continue
+		}
+		if r.ID == "bale" {
+			if e := bale.Status(ctx, p.Label, "client"); e != nil {
+				report.Add(methodtest.Result{Method: r.ID, Outcome: "skipped", Detail: e.Error()})
+				continue
+			}
 		}
 		start := time.Now()
 		// If one engine fails at startup, isolate each route and continue.
@@ -139,7 +163,13 @@ func TestAll(ctx context.Context, p Profile) (methodtest.Report, error) {
 		probe := c
 		if probe == nil {
 			one := p
-			one.Routes = []Route{r}
+			base := r
+			base.ID = baseID(r.ID)
+			one.Routes = []Route{base}
+			if !strings.HasPrefix(r.ID, echPrefix) {
+				one.ECH = ""
+			}
+			one.LocalSOCKS = strings.HasPrefix(r.ID, socksPrefix)
 			probe, err = open(ctx, one, nil)
 			if err != nil {
 				report.Add(methodtest.Result{Method: r.ID, Outcome: "failed", Detail: "The protocol engine could not start.", Millis: time.Since(start).Milliseconds()})
@@ -157,7 +187,10 @@ func TestAll(ctx context.Context, p Profile) (methodtest.Report, error) {
 			if err != nil {
 				result.Outcome = "failed"
 				status = "no verified reply"
-				if sub.Err() != nil {
+				if code := bale.Code(err); code != "" {
+					status = code
+				}
+				if sub.Err() != nil && bale.Code(err) == "" {
 					status = "timeout"
 				}
 				var cert *tls.CertificateVerificationError

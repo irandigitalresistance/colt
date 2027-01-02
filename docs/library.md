@@ -1,6 +1,6 @@
 # Library coverage
 
-66 projects reviewed. 34 selectable routes. A route identifies a protocol, carrier or separately tested engine. Several projects may share one route.
+66 projects reviewed. 35 selectable routes. A route identifies a protocol, carrier or separately tested engine. Several projects may share one route.
 
 Each title links to the reviewed guide. **Embedded** identifies linked code. **Protocol** means COLT implements a shared protocol through another engine. Both labels describe coverage, without certifying a particular external release. A dash means there is no standalone route for that entry.
 
@@ -73,4 +73,4 @@ See [method checks and fallback](methods.md) for what a successful test proves.
 | 63 | [Remnawave Backend](https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/Remnawave%20Backend/README.md) | management | — | A control service for users, nodes and subscriptions. It has no client data channel of its own. |
 | 64 | [OONI Probe CLI](https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/OONI%20Probe%20CLI/README.md) | measurement | — | Measures network conditions. The local lab does not run public measurement campaigns. |
 | 65 | [curl and libcurl](https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/guides/curl%20and%20libcurl/README.md) | supporting-check | — | The lab uses curl to verify a separate HTTPS transaction before and after fallback. |
-| 66 | [Nova Tunneling](https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/Nova%20Tunneling/README.md) | requires-runtime | — | The existing project depends on a signaling and meeting service. A self-contained pair cannot exercise that service. |
+| 66 | [Nova Tunneling](https://github.com/irandigitalresistance/censorship-bypass-library/blob/de053868f1725902d1ab34fd3d6c1fffec22dda3/Nova%20Tunneling/README.md) | protocol | `bale` | COLT uses authorized Meet data channels with its own authenticated framing. Both participants need separate room grants. Local LiveKit tests cover TCP and UDP. Live BALE availability and Nova client interoperability are unverified. |

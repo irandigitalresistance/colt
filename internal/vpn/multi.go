@@ -11,8 +11,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/irandigitalresistance/colt/internal/bale"
 	"github.com/irandigitalresistance/colt/internal/disk"
 	"github.com/irandigitalresistance/colt/internal/multipath"
+	"github.com/irandigitalresistance/colt/internal/vpnprofile"
 )
 
 type multiState struct {
@@ -94,7 +96,7 @@ func readMulti(root string) (multiState, error) {
 		return state, errors.New("invalid multi-method gateway state")
 	}
 	for name, c := range state.Clients {
-		if c.Label != name || len(c.Routes) != len(state.Methods) {
+		if !disk.ValidLabel(name) || c.Label != name || len(c.Routes) != len(state.Methods) {
 			return state, errors.New("invalid gateway client state")
 		}
 		for i, r := range c.Routes {
@@ -124,6 +126,9 @@ func ChangeMulti(root, label, out string, revoke bool) error {
 	if revoke {
 		if !exists {
 			return errors.New("unknown client")
+		}
+		if err := os.Remove(filepath.Join(root, "bale", label+".colt")); err != nil && !os.IsNotExist(err) {
+			return err
 		}
 		delete(state.Clients, label)
 		return disk.WriteJSON(file, state)
@@ -157,8 +162,44 @@ func ChangeMulti(root, label, out string, revoke bool) error {
 		os.Remove(out)
 		return err
 	}
-	fmt.Printf("Enrolled %d methods on ports %d–%d\n", len(p.Routes), first, first+len(p.Routes)-1)
+	fmt.Printf("Enrolled %d methods in slots %d–%d (BALE opens no listener)\n", len(p.Routes), first, first+len(p.Routes)-1)
 	return nil
+}
+
+// PairMeeting changes the authorization for one enrollment on the next
+// gateway start. It never writes the meeting grant to the shared profile.
+func PairMeeting(root, label, source string) error {
+	if !disk.ValidLabel(label) {
+		return errors.New("invalid client label")
+	}
+	unlock, err := disk.WaitLock(filepath.Join(root, ".config.lock"), false)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	state, err := readMulti(root)
+	if err != nil {
+		return err
+	}
+	c, ok := state.Clients[label]
+	if !ok {
+		return errors.New("unknown client")
+	}
+	path := filepath.Join(root, "bale", label+".colt")
+	if source == "" {
+		if err = os.Remove(path); os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	}
+	data, err := vpnprofile.Read(source)
+	if err != nil {
+		return errors.New("could not read private server grant")
+	}
+	if err = multipath.ValidateMeetingGrant(c.Profile, data, "server"); err != nil {
+		return err
+	}
+	return disk.AtomicWrite(path, data)
 }
 
 func ServeMulti(ctx context.Context, root string) error {
@@ -168,8 +209,8 @@ func ServeMulti(ctx context.Context, root string) error {
 	}
 	defer release()
 	type live struct {
-		server      *multipath.Server
-		certificate string
+		server           *multipath.Server
+		certificate, ech string
 	}
 	active := map[string]live{}
 	writeStats := func(state string) error {
@@ -193,7 +234,7 @@ func ServeMulti(ctx context.Context, root string) error {
 			return err
 		}
 		for label, l := range active {
-			if state.Clients[label].Certificate != l.certificate {
+			if state.Clients[label].Certificate != l.certificate || state.Clients[label].ECH != l.ech {
 				l.server.Close()
 				delete(active, label)
 			}
@@ -202,12 +243,13 @@ func ServeMulti(ctx context.Context, root string) error {
 			if _, ok := active[label]; ok {
 				continue
 			}
-			srv, err := multipath.Listen(ctx, cfg)
+			grant := filepath.Join(root, "bale", label+".colt")
+			srv, err := multipath.Listen(bale.WithFile(ctx, grant), cfg)
 			if err != nil {
 				return errors.New("could not start the configured gateway listeners, check build tags, credentials and available ports")
 			}
-			active[label] = live{srv, cfg.Certificate}
-			fmt.Printf("Ready: %d authenticated methods for client %s\n", len(cfg.Routes), label)
+			active[label] = live{srv, cfg.Certificate, cfg.ECH}
+			fmt.Printf("Ready: %d configured methods for client %s\n", len(cfg.Routes), label)
 		}
 		if err := writeStats("running"); err != nil {
 			return err
@@ -218,4 +260,38 @@ func ServeMulti(ctx context.Context, root string) error {
 		case <-tick.C:
 		}
 	}
+}
+
+// EnableECH adds a capability to an existing enrollment without rotating
+// credentials or allocating ports. It returns only the public key material.
+// Read this command's output over a trusted administrative channel.
+func EnableECH(root, label string) ([]byte, error) {
+	if !disk.ValidLabel(label) {
+		return nil, errors.New("invalid client label")
+	}
+	unlock, err := disk.WaitLock(filepath.Join(root, ".config.lock"), false)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+	state, err := readMulti(root)
+	if err != nil {
+		return nil, err
+	}
+	cfg, ok := state.Clients[label]
+	if !ok {
+		return nil, errors.New("unknown client")
+	}
+	hadKey := cfg.ECHKey != ""
+	public, err := cfg.EnableECH()
+	if err != nil {
+		return nil, err
+	}
+	if !hadKey {
+		state.Clients[label] = cfg
+		if err := disk.WriteJSON(filepath.Join(root, "multi.json"), state); err != nil {
+			return nil, err
+		}
+	}
+	return public, nil
 }

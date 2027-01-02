@@ -102,6 +102,10 @@ final class LiveReport {
         }
     }
 
+    private static boolean extension(String method) {
+        return method.startsWith("ech-") || method.startsWith("socks-");
+    }
+
     private byte[] pack(List<JSONObject> events, long now, long mono, boolean truncated) throws Exception {
         String id = UUID.randomUUID().toString().replace("-", "");
         JSONObject summary = new LiveAnalysis().summarize(events, now, mono, truncated)
@@ -136,10 +140,18 @@ final class LiveReport {
                 zip.closeEntry();
             }
             begin(zip, "simulator-feedback.json");
+            // v1 readers have a closed vocabulary. Keep all extensions in the
+            // detailed timeline and mark this compatibility subset incomplete.
+            List<JSONObject> compatible = new ArrayList<>();
+            for (var event : events) {
+                if (!extension(event.optString("method")) && !extension(event.optString("previous"))) {
+                    compatible.add(event);
+                }
+            }
             String head = new JSONObject().put("schema", LiveSchema.VERSION).put("report_id", id)
-                    .put("app_version", appVersion).put("generated_utc_ms", now).put("truncated", truncated).toString();
+                    .put("app_version", appVersion).put("generated_utc_ms", now).put("truncated", truncated || compatible.size() != events.size()).toString();
             write(zip, head.substring(0, head.length() - 1) + ",\"events\":[");
-            writeRows(zip, events, null);
+            writeRows(zip, compatible, null);
             zip.closeEntry();
             entry(zip, "manifest.json", manifest.toString());
         }

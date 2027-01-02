@@ -13,5 +13,5 @@ func (s *Session) GenerateDiagnostics(data []byte, dir string, minutes int64, is
 		return "", err
 	}
 	defer finish()
-	return diagnostics.Run(ctx, data, dir, diagnostics.Options{Minutes: int(minutes), ISP: isp, Echo: echo, Progress: observer.Progress, Network: observer.Network})
+	return diagnostics.Run(s.meeting(ctx), data, dir, diagnostics.Options{Minutes: int(minutes), ISP: isp, Echo: echo, Progress: observer.Progress, Network: observer.Network})
 }

@@ -10,6 +10,8 @@ import (
 	"sync/atomic"
 	"syscall"
 	"time"
+
+	"github.com/irandigitalresistance/colt/internal/bale"
 )
 
 type observerKey struct{}
@@ -82,6 +84,9 @@ func (d *liveStats) send(e obj) {
 	}
 }
 func outcome(err, deadline error) string {
+	if code := bale.Code(err); code != "" {
+		return code
+	}
 	var ne net.Error
 	switch {
 	case err == nil:

@@ -52,7 +52,7 @@ class DeviceSimulator(Simulator):
 def walk_routes(lab, client, methods, target, selection, rule, transfer):
     """Keep the original VPN running and remove its listeners in profile order."""
     specs = json.loads(lab.exec(SERVER, SERVER_BIN, "vpn", "methods").stdout)
-    caps = {s["id"]: s["payloads"] for s in specs}
+    caps = {s["id"]: s["payloads"] for s in specs if s["id"] != "bale"}
     require(list(caps) == [r["id"] for r in methods], "Gateway and profile disagree")
     # The UDP target is reachable only through the tunnel, just like HTTPS.
     lab.exec(SERVER, "python3", "-c", """
@@ -134,7 +134,11 @@ def verify(lab, setup, device=False, walk=False):
     def admin(op, *args):
         return lab.exec(SERVER, *env, SERVER_BIN, "vpn", op, "--state", PRIVATE + "/multi", *args)
 
-    admin("init", "--methods", "all", "--endpoint", f"{gateway}:{PORT}",
+    # This fixture removes listener ports. The separate LiveKit integration
+    # suite interrupts meeting participants and does not use a listener.
+    catalog = json.loads(lab.exec(SERVER, SERVER_BIN, "vpn", "methods").stdout)
+    listeners = ",".join(s["id"] for s in catalog if s["id"] != "bale")
+    admin("init", "--methods", listeners, "--endpoint", f"{gateway}:{PORT}",
           "--dns", setup["dns"], "--allow", f"{target}/32")
     admin("enroll", "--client", "trial", "--output", PRIVATE + "/trial.colt")
     profile = state / "trial.colt"

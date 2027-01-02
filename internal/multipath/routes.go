@@ -16,6 +16,9 @@ func (p Profile) options(r Route, key string) (obj, bool) {
 	s, _ := find(r.ID)
 	server := key != ""
 	x := obj{"type": s.Protocol, "tag": s.ID}
+	if s.ID == "bale" {
+		return x, false
+	}
 	if server {
 		x["listen"] = "0.0.0.0"
 		x["listen_port"] = r.Port
@@ -28,6 +31,20 @@ func (p Profile) options(r Route, key string) (obj, bool) {
 		tlsOpt["key"] = key
 	} else {
 		tlsOpt["server_name"] = ServerName
+		if strings.HasPrefix(s.ID, echPrefix) {
+			tlsOpt["min_version"] = "1.3"
+			if s.Protocol == "naive" || s.Protocol == "masque" {
+				x["ech_config"] = p.ECH
+			} else {
+				tlsOpt["ech"] = obj{"enabled": true, "config": p.ECH}
+			}
+		}
+		if strings.HasPrefix(s.ID, socksPrefix) {
+			x["detour"] = "local-socks"
+			if s.Protocol == "shadowsocks" {
+				x["network"] = "tcp"
+			}
+		}
 	}
 	user := obj{"name": p.Label}
 	raw, _ := base64.StdEncoding.DecodeString(r.Secret)
@@ -73,6 +90,11 @@ func (p Profile) options(r Route, key string) (obj, bool) {
 		return cfg, true
 	case "openvpn":
 		x["network"] = s.Variant
+		// Leave room for the encrypted outer datagram on lower-MTU links.
+		// A full-size TUN packet can otherwise stall TCP while UDP echoes pass.
+		if s.Variant == "udp" {
+			x["mtu"] = 1200
+		}
 		delete(tlsOpt, "enabled")
 		if server {
 			x["type"] = "openvpn-server"
@@ -155,23 +177,26 @@ func (p Profile) options(r Route, key string) (obj, bool) {
 const probeIP = "198.18.0.1"
 
 func probePort(id string) int {
-	for i, s := range specs {
+	for i, s := range pathSpecs {
 		if s.ID == id {
 			return 15000 + i
 		}
 	}
 	return 0
 }
-func probeAddr(id string) string { return probeIP + ":" + strconv.Itoa(probePort(id)) }
+func probeAddr(id string) string { return probeIP + ":" + strconv.Itoa(probePort(baseID(id))) }
 
 func (s ServerConfig) serverOptions(port int) obj {
 	var ins, eps, rules []obj
 	for _, r := range s.Routes {
-		if r.ID == "ssh" || r.ID == "connect-udp" {
+		if r.ID == "bale" || r.ID == "ssh" || r.ID == "connect-udp" {
 			continue
 		}
 		if r.ID != "connect-ip" && r.ID != "openconnect" && r.ID != "amneziawg-go" {
 			opt, isEP := s.options(r, s.Key)
+			if sp, _ := find(r.ID); s.ECHKey != "" && supportsECH(sp) {
+				opt["tls"].(obj)["ech"] = obj{"enabled": true, "key": s.ECHKey}
+			}
 			if isEP {
 				eps = append(eps, opt)
 			} else {
@@ -193,7 +218,10 @@ func (s ServerConfig) serverOptions(port int) obj {
 func (p Profile) clientOptions(inbound obj) obj {
 	var tcp, udp []string
 	var outs, eps []obj
-	for _, r := range p.Routes {
+	if p.LocalSOCKS {
+		outs = append(outs, obj{"type": "socks", "tag": "local-socks", "server": "127.0.0.1", "server_port": 9050, "version": "5", "network": "tcp"})
+	}
+	for _, r := range p.Paths() {
 		s, _ := find(r.ID)
 		x, isEP := p.options(r, "")
 		if isEP {

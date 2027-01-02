@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/irandigitalresistance/colt/internal/bale"
 	"github.com/irandigitalresistance/colt/internal/methodtest"
 	"github.com/irandigitalresistance/colt/internal/multipath"
 	"github.com/irandigitalresistance/colt/internal/vpnprofile"
@@ -21,6 +22,22 @@ func Import(path, source string) error {
 	if err != nil {
 		return errors.New("could not read profile")
 	}
+	if bale.IsGrant(data) {
+		p, ok := Multi(path)
+		if !ok {
+			return errors.New("import a multi-method profile before pairing BALE")
+		}
+		if err := multipath.ValidateMeetingGrant(p, data, "client"); err != nil {
+			return err
+		}
+		return storeBytes(path+".bale", data)
+	}
+	clearGrant := func() error {
+		if err := os.Remove(path + ".bale"); err != nil && !os.IsNotExist(err) {
+			return err
+		}
+		return nil
+	}
 	if multipath.IsV2(data) {
 		p, err := multipath.Parse(data)
 		if err != nil {
@@ -30,10 +47,16 @@ func Import(path, source string) error {
 		if err != nil {
 			return err
 		}
+		if err := clearGrant(); err != nil {
+			return err
+		}
 		return storeBytes(path, encoded)
 	}
 	v1, err := vpnprofile.ParseCOLT(data)
 	if err != nil {
+		return err
+	}
+	if err := clearGrant(); err != nil {
 		return err
 	}
 	return Store(path, v1)
@@ -48,8 +71,19 @@ func Multi(path string) (multipath.Profile, bool) {
 }
 func Describe(state *State, path, dir string) {
 	if p, ok := Multi(path); ok {
+		ctx := bale.WithFile(context.Background(), path+".bale")
+		p = p.WithMeeting(ctx, "client")
 		state.Profile, state.Engine = true, true
-		state.Endpoint = fmt.Sprintf("%d methods · %s", len(p.Routes), p.Gateway)
+		state.Endpoint = fmt.Sprintf("%d methods · %s", len(p.Paths()), p.Gateway)
+		if p.ECH != "" {
+			state.Endpoint += " · ECH"
+		}
+		if p.LocalSOCKS {
+			state.Endpoint += " · optional local SOCKS5"
+		}
+		if bale.Status(ctx, p.Label, "client") == nil {
+			state.Endpoint += " · BALE paired"
+		}
 	} else if cfg, err := vpnprofile.Load(path); err == nil {
 		state.Profile = true
 		state.Endpoint = cfg.Endpoint
@@ -61,7 +95,7 @@ func Describe(state *State, path, dir string) {
 }
 func Test(path string) (string, error) {
 	if p, ok := Multi(path); ok {
-		report, err := multipath.TestAll(context.Background(), p)
+		report, err := multipath.TestAll(bale.WithFile(context.Background(), path+".bale"), p)
 		return report.Text(), err
 	}
 	cfg, err := vpnprofile.Load(path)
@@ -140,7 +174,7 @@ func Worker(dir, path string) error {
 	updates := make(chan string, 2)
 	done := make(chan error, 1)
 	go func() {
-		done <- multipath.Connect(ctx, p, 0, func(s multipath.Selection) {
+		done <- multipath.Connect(bale.WithFile(ctx, path+".bale"), p, 0, func(s multipath.Selection) {
 			select {
 			case updates <- s.String():
 			case <-ctx.Done():

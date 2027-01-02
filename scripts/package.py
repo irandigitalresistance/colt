@@ -17,6 +17,10 @@ def package(arch, version, destination):
         ("colt-server", compiled / "colt-server", 0o755),
         ("README.md", ROOT / "README.md", 0o644),
         ("README.fa.md", ROOT / "README.fa.md", 0o644),
+        ("docs/reliability.md", ROOT / "docs" / "reliability.md", 0o644),
+        ("docs/bale.md", ROOT / "docs" / "bale.md", 0o644),
+        ("docs/methods.md", ROOT / "docs" / "methods.md", 0o644),
+        ("docs/library.md", ROOT / "docs" / "library.md", 0o644),
         ("docs/experiments.md", ROOT / "docs" / "experiments.md", 0o644),
         ("docs/stability.md", ROOT / "docs" / "stability.md", 0o644),
         ("docs/verification.md", ROOT / "docs" / "verification.md", 0o644),
@@ -44,7 +48,7 @@ def package(arch, version, destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="0.0.28")
+    parser.add_argument("--version", default="0.0.29")
     args = parser.parse_args()
     if not all(part.isdigit() for part in args.version.split(".")) or args.version.count(".") != 2:
         parser.error("Use a numeric version like 0.1.0")

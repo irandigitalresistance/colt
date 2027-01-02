@@ -2,7 +2,9 @@
 
 One version 2 `.colt` file contains one client's credentials for every enabled route. The CLI, macOS, Windows and Android clients use the same Go registry and test engine. The file remains private. Enroll a separate client for simultaneous use on another device.
 
-The [library review](library.md) covers 66 projects. Twenty entries map to implemented protocols or linked code. Multiple projects can use the same protocol. The other entries include DNS tools, content applications, control panels, external networks and additional runtimes. See [verification](verification.md) for what has run.
+The [library review](library.md) covers 66 projects. Twenty-one entries map to implemented protocols or linked code. Multiple projects can use the same protocol. The other entries include DNS tools, content applications, control panels, external networks and additional runtimes. See [verification](verification.md) for what has run.
+
+See [the upgrade guide](reliability.md) for optional ECH and SOCKS5 paths, existing enrollments and compatibility. The table below counts the base methods.
 
 ## Create a local experiment
 
@@ -26,7 +28,7 @@ colt-server stats --vpn --state var/multi --json
 
 The example permits verification only. It cannot reach an application server. To test data forwarding, use the isolated lab below or initialize a **new state directory** with a reachable gateway IPv4 address, explicit destination networks in `--allow` and a reachable resolver in `--dns`. Include the resolver's address in the permitted networks if applications need DNS. Only use networks under your control. This build supports IPv4 destinations. It does not provide general IPv6 egress.
 
-Use `--methods wireguard,openvpn-tcp,connect-udp` for a smaller ordered subset. Each enrollment consumes a block of consecutive listener ports starting at the configured base. All 34 routes use 34 port numbers per client. Some listeners use TCP, some use UDP, and Shadowsocks can use both. The enrollment command prints the allocated range. Keep it inside the private network. The original single-port Compose configuration is for version 1 only. Neither server mode opens a firewall or changes an existing gateway automatically.
+Use `--methods wireguard,openvpn-tcp,connect-udp` for a smaller ordered subset. Each enrollment consumes a block of consecutive listener ports starting at the configured base. An all-method enrollment reserves 35 slots per client. The BALE slot needs no open port. Some listeners use TCP, some use UDP, and Shadowsocks can use both. The enrollment command prints the allocated range. Keep it inside the private network. The original single-port Compose configuration is for version 1 only. Neither server mode opens a firewall or changes an existing gateway automatically.
 
 The server watches enrollment and revocation while running. `colt-server vpn revoke --state var/multi --client trial` removes that client's listeners. The TLS certificate in a newly issued profile is valid for one year. Revoke and re-enroll before expiry. Treat every profile and the server state as secrets. A version 1 WireGuard file lacks the peer credentials and port assignments for these routes. A client cannot add them locally.
 
@@ -45,7 +47,8 @@ The server watches enrollment and revocation while running. `colt-server vpn rev
 | HTTPS CONNECT, SSH | 2 | TCP streams. SSH allows only authorized forwarding |
 | Naïve CONNECT | 2 | TCP streams over HTTP/2 or HTTP/3 using compatible record framing |
 | MASQUE | 2 | CONNECT-UDP carries datagrams. CONNECT-IP carries both payloads |
-| **Total** | **34** | **33 TCP checks and 30 UDP checks** |
+| [BALE Meet](bale.md) | 1 | Authorized LiveKit data channel with a private grant on each participant |
+| **Total** | **35** | **34 TCP checks and 31 UDP checks** |
 
 A stream check exchanges 4,096 random bytes over a TLS connection to the verifier, authenticated against the profile certificate. A datagram check sends 96 random bytes and requires an exact reply. Each payload has a four-second deadline. A route passes when all its supported payloads succeed. The labels TCP and UDP refer to the **inner application traffic**. For example, OpenVPN over TCP can carry a UDP payload.
 
@@ -55,7 +58,7 @@ The report includes the route ID, elapsed time and per-payload outcome. A timeou
 
 Import the file and choose **Connect VPN**. On Android these controls are in **Device VPN**. Disconnect before running a fresh diagnostic. On Linux, run `colt-client connect --profile var/trial.colt` with the permissions needed for a TUN device. For isolated application testing, adding `--local-port 19080` starts a loopback SOCKS5 listener instead. Other local processes can use that listener, so use a trusted single-user environment.
 
-The client independently selects a stream route and a datagram route. Each checks its active route and the next eligible standby in parallel. The search follows profile order and wraps at the end. If both fail, the client tries up to four more candidates at a time. An unavailable payload type stays offline. A recovered route is eligible again without restarting the client. A working backup remains selected until it fails. There is no direct fallback in either selector. The external gateway address must remain reachable by the transport sockets.
+The client independently selects a stream route and a datagram route. Each checks its active route and the next eligible standby in parallel. A healthy standby stays selected. The search for another standby follows profile order and wraps at the end. Initial and recovery checks consider different protocol families. If both fail, the client tries up to four more candidates at a time. An unavailable payload type stays offline. A recovered route is eligible again without restarting the client. A working backup remains selected until it fails. There is no direct fallback in either selector. The external gateway address must remain reachable by the transport sockets.
 
 An application may have to reconnect an existing stream after a switch. Automatic resumption from a saved byte offset belongs to COLT's separate transfer experiments. The VPN cannot preserve every third-party TCP connection across a route change. A full outage can take longer to classify because all alternatives must time out.
 

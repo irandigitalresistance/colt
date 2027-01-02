@@ -13,11 +13,12 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/irandigitalresistance/colt/internal/bale"
 	"github.com/irandigitalresistance/colt/internal/multipath"
 	"github.com/irandigitalresistance/colt/internal/vpnprofile"
 )
 
-const Version = "0.0.28"
+const Version = "0.0.29"
 
 type row = map[string]any
 type Options struct {
@@ -54,7 +55,7 @@ func Desktop(ctx context.Context, path string, opt Options) (string, error) {
 	if err != nil {
 		return "", errors.New("cannot read the saved VPN profile")
 	}
-	return Run(ctx, data, Directory(path), opt)
+	return Run(bale.WithFile(ctx, path+".bale"), data, Directory(path), opt)
 }
 
 func generate(ctx context.Context, data []byte, dir string, opt Options, duration time.Duration) (string, error) {
@@ -79,8 +80,9 @@ func generate(ctx context.Context, data []byte, dir string, opt Options, duratio
 			gateway = addr.Addr()
 		}
 	} else {
+		p = p.WithMeeting(ctx, "client")
 		gateway = p.Gateway
-		for _, route := range p.Routes {
+		for _, route := range p.Paths() {
 			r.methods = append(r.methods, route.ID)
 		}
 	}
@@ -114,7 +116,7 @@ func generate(ctx context.Context, data []byte, dir string, opt Options, duratio
 	emit := func(s multipath.Sample) {
 		seen[s.Method] = true
 		r.samples = append(r.samples, s)
-		if s.Result != "ok" {
+		if s.Result != "ok" && !s.Skipped() {
 			failed++
 		}
 		if time.Now().After(next) {

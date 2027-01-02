@@ -2,6 +2,7 @@ package multipath
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/netip"
 	"os"
@@ -147,4 +148,10 @@ func TestServerDestinations(t *testing.T) {
 			t.Fatal(test.addr)
 		}
 	}
+}
+
+func (c *Client) healthy(ctx context.Context, n, current string) string {
+	monitor := pathMonitor{client: c, network: n}
+	defer monitor.active.close()
+	return monitor.next(ctx, current)
 }

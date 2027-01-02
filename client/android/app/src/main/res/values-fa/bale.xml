@@ -1,0 +1,7 @@
+<resources>
+    <string name="import_vpn_or_bale">ورود پروفایل VPN یا مجوز بله</string>
+    <string name="bale_needs_profile">پیش از افزودن بله، پروفایل چندروشی VPN را وارد کنید.</string>
+    <string name="bale_bad_grant">بررسی کنید مجوز دستگاه با این پروفایل مطابقت داشته باشد، اجازهٔ ارسال داده در جلسه را بدهد و منقضی نشده باشد.</string>
+    <string name="bale_paired">مجوز بله ثبت شد</string>
+    <string name="bale_paired_hint">مجوز بله ثبت شد. برای حذف آن، پروفایل اصلی را دوباره وارد کنید.</string>
+</resources>

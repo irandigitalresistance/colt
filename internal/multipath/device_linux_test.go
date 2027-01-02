@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/irandigitalresistance/colt/internal/meettest"
 	M "github.com/sagernet/sing/common/metadata"
 )
 
@@ -69,21 +70,23 @@ func TestIsolatedTraffic(t *testing.T) {
 			udp.WriteTo(b[:n], addr)
 		}
 	}()
-	p, s, e := Issue("sample", ip, ip, 48040, IDs(), []netip.Prefix{netip.PrefixFrom(ip, 32)})
+	p, s, e := Issue("sample", ip, ip, 48040, integrationIDs(), []netip.Prefix{netip.PrefixFrom(ip, 32)})
 	if e != nil {
 		t.Fatal(e)
 	}
-	server, e := Listen(t.Context(), s)
+	cc, sc := meettest.Pair(t, "sample")
+	server, e := Listen(sc, s)
 	if e != nil {
 		t.Fatal(e)
 	}
 	defer server.Close()
-	c, e := open(t.Context(), p, nil)
+	c, e := open(cc, p, nil)
 	if e != nil {
 		t.Fatal(e)
 	}
 	defer c.Close()
-	for _, item := range Methods() {
+	for _, id := range integrationIDs() {
+		item, _ := find(id)
 		for _, network := range item.networks() {
 			t.Run(item.ID+"-"+network, func(t *testing.T) {
 				ctx, cancel := context.WithTimeout(t.Context(), 4*time.Second)

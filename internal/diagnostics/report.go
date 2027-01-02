@@ -41,6 +41,9 @@ func Delete(dir, path string) error {
 
 func stats(samples []multipath.Sample, end int64) row {
 	first := samples[0]
+	if first.Skipped() && len(samples) == 1 {
+		return row{"method": first.Method, "protocol": first.Protocol, "mode": "unknown", "status": "skipped", "reason": first.Result, "checks": 1, "verified": 0, "failures": 0, "verified_reuses": 0, "sent_bytes": 0, "received_bytes": 0, "drops": 0, "recoveries": 0}
+	}
 	mode := "unknown"
 	var rtt []int64
 	var total, jitter, down, longest int64
@@ -140,6 +143,7 @@ func (r *run) build(elapsed int64, partial bool) (map[string][]byte, error) {
 	start := r.start.UnixMilli()
 	sort.SliceStable(r.samples, func(i, j int) bool { return r.samples[i].Offset < r.samples[j].Offset })
 	var events, methods, traffic []row
+	projectionTrimmed := false
 	event := func(at int64, kind string, fields row) {
 		fields["v"], fields["mono_ms"], fields["utc_ms"], fields["kind"] = 1, at, start+at, kind
 		events = append(events, fields)
@@ -167,7 +171,7 @@ func (r *run) build(elapsed int64, partial bool) (map[string][]byte, error) {
 	}
 	grouped := map[string][]multipath.Sample{}
 	var timeline, failures bytes.Buffer
-	var tx, rx, outgoing, incoming, lastTx, lastRx, failed int
+	var tx, rx, outgoing, incoming, lastTx, lastRx, failed, skipped int
 	var prev int64
 	window := func(at int64) {
 		length := max(int64(1), at-prev)
@@ -196,9 +200,17 @@ func (r *run) build(elapsed int64, partial bool) (map[string][]byte, error) {
 		} else if s.Session > 1 && s.Mode != "single-echo" {
 			role = "retry"
 		}
-		event(s.Offset, "health", row{"method": s.Method, "protocol": s.Protocol, "role": role, "count": 1, "result": s.Result, "mean_ms": s.MS, "max_ms": s.MS, "age_ms": 0})
+		// Keep the full record in timeline and health-checks. The older
+		// simulator schema rejects unfamiliar IDs even on otherwise valid ZIPs.
+		if strings.HasPrefix(s.Method, "ech-") || strings.HasPrefix(s.Method, "socks-") {
+			projectionTrimmed = true
+		} else {
+			event(s.Offset, "health", row{"method": s.Method, "protocol": s.Protocol, "role": role, "count": 1, "result": s.Result, "mean_ms": s.MS, "max_ms": s.MS, "age_ms": 0})
+		}
 		json.NewEncoder(&timeline).Encode(s)
-		if s.Result != "ok" {
+		if s.Skipped() {
+			skipped++
+		} else if s.Result != "ok" {
 			failed++
 			json.NewEncoder(&failures).Encode(s)
 		}
@@ -206,12 +218,15 @@ func (r *run) build(elapsed int64, partial bool) (map[string][]byte, error) {
 	window(elapsed)
 	sort.SliceStable(events, func(i, j int) bool { return events[i]["utc_ms"].(int64) < events[j]["utc_ms"].(int64) })
 	var summary strings.Builder
-	fmt.Fprintf(&summary, "COLT diagnostics %s · %s UTC\n%d configured methods · %d paths · %d checks · %d failed · %d s · partial %t\n%d bytes sent · %d received (test payload only)\n\n", r.id, r.start.UTC().Format("2006-01-02 15:04:05"), len(r.methods), len(grouped), len(r.samples), failed, elapsed/1000, partial, tx, rx)
+	fmt.Fprintf(&summary, "COLT diagnostics %s · %s UTC\n%d configured methods · %d paths · %d checks · %d failed · %d skipped · %d s · partial %t\n%d bytes sent · %d received (test payload only)\n\n", r.id, r.start.UTC().Format("2006-01-02 15:04:05"), len(r.methods), len(grouped), len(r.samples), failed, skipped, elapsed/1000, partial, tx, rx)
 	summary.WriteString("Stream and datagram checks reuse a logical connection. Single-echo checks reconnect to an older gateway. A failed check is not evidence of intentional blocking.\n\n")
 	for _, key := range slices.Sorted(maps.Keys(grouped)) {
 		m := stats(grouped[key], elapsed)
 		methods = append(methods, m)
 		fmt.Fprintf(&summary, "%s · %s · %s · %v/%v verified · %v drops · %v recoveries", key, m["mode"], m["status"], m["verified"], m["checks"], m["drops"], m["recoveries"])
+		if v, ok := m["reason"]; ok {
+			fmt.Fprintf(&summary, " · %v", v)
+		}
 		if v, ok := m["first_drop_ms"]; ok {
 			fmt.Fprintf(&summary, " · first drop at %v ms", v)
 		}
@@ -220,8 +235,8 @@ func (r *run) build(elapsed int64, partial bool) (map[string][]byte, error) {
 		}
 		summary.WriteString("\n")
 	}
-	projection := row{"schema": "colt-live/v1", "report_id": r.id, "app_version": Version, "events": events, "generated_utc_ms": start + elapsed, "truncated": partial}
-	meta := row{"report_id": r.id, "app_version": Version, "started_utc_ms": start, "duration_ms": elapsed, "requested_ms": r.duration.Milliseconds(), "partial": partial, "checks": len(r.samples), "failed": failed, "sent_bytes": tx, "received_bytes": rx, "configured": r.methods, "legacy": r.legacy}
+	projection := row{"schema": "colt-live/v1", "report_id": r.id, "app_version": Version, "events": events, "generated_utc_ms": start + elapsed, "truncated": partial || projectionTrimmed}
+	meta := row{"report_id": r.id, "app_version": Version, "started_utc_ms": start, "duration_ms": elapsed, "requested_ms": r.duration.Milliseconds(), "partial": partial, "checks": len(r.samples), "failed": failed, "skipped": skipped, "sent_bytes": tx, "received_bytes": rx, "configured": r.methods, "legacy": r.legacy}
 	files := map[string][]byte{"summary.txt": []byte(summary.String()), "timeline.jsonl": timeline.Bytes(), "errors.jsonl": failures.Bytes()}
 	for k, v := range map[string]any{
 		"simulator-feedback": projection, "summary": meta, "methods": methods, "traffic": traffic,

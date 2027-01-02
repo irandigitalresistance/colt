@@ -1,0 +1,7 @@
+<resources>
+    <string name="import_vpn_or_bale">Import VPN profile or BALE grant</string>
+    <string name="bale_needs_profile">Import a multi-method VPN profile before pairing BALE.</string>
+    <string name="bale_bad_grant">Check that the client grant matches this profile, allows meeting data and has not expired.</string>
+    <string name="bale_paired">BALE paired</string>
+    <string name="bale_paired_hint">BALE paired. Import the original profile again to unpair.</string>
+</resources>

@@ -1,5 +1,24 @@
 # Verification results
 
+## Route reliability in 0.0.29
+
+The automated tests use enrolled, private test endpoints. These results establish interoperability on the tested paths. They cannot establish availability in a particular country.
+
+| Check | What the test requires |
+| --- | --- |
+| Upgrade compatibility | A 0.0.28 client with its original file and a 0.0.29 gateway, plus a 0.0.29 client with an original file and a 0.0.28 gateway. All 34 original methods must pass in both directions. |
+| ECH | All 26 eligible variants must return verified payloads. An unsupported gateway or a mismatched ECH configuration must fail the ECH check. |
+| Optional companion | A loopback SOCKS5 fixture must observe real proxy handshakes for all 20 TCP variants. Without the companion the same checks must be skipped. |
+| Recovery | The monitor tests a persistent TCP connection, switches to a verified standby when the first listener stops, reports an outage when both stop and recovers when one returns. Five cycles run on loopback. |
+| Packet size | A local relay drops UDP payloads above 1,372 bytes. The OpenVPN UDP test verifies TCP and UDP payloads through this link. |
+| Android | Import the original profile before installing the new APK over the previous version. Verify that the profile survives and that an enhanced file can then be imported. |
+
+The AmneziaWG engine uses the June 2026 upstream release `v0.2.19`. Its per-device state avoids a cross-device write during shutdown in the older `v1.0.4` branch. Both ends continue using WireGuard-compatible settings.
+
+The pinned gVisor dependency has an ARM64 race-build limitation. Its race-only assembly loads both compare-and-swap operands into the same register. For local race checks we used an isolated copy with the new operand loaded into the register used by the store. Normal builds use the unmodified dependency. The release binaries and the regular tests do not include that test-only change.
+
+See [the upgrade guide](reliability.md) for the distinction between an original method, a client path and a payload check.
+
 ## Multi-method VPN profiles in 0.0.23
 
 The [66-project review](library.md) maps 20 projects to 34 routes. The tests below cover COLT's own paired implementations. They do not establish compatibility with every upstream release or reachability on a public network. [Reproduction steps](methods.md) · [Per-route results and timings](results/methods.json)

@@ -3,6 +3,7 @@
 /var/
 __pycache__/
 *.colt
+*.bale
 *.pcap
 *.pcapng
 *.key

@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/irandigitalresistance/colt/internal/bale"
 	"golang.org/x/crypto/ssh"
 )
 
@@ -19,6 +20,7 @@ type Server struct {
 	cancel  context.CancelFunc
 	engine  io.Closer
 	metrics metrics
+	meeting *bale.Link
 }
 
 func (s *Server) Close() error {
@@ -32,6 +34,7 @@ func Listen(parent context.Context, c ServerConfig) (*Server, error) {
 	if err := c.Validate(); err != nil {
 		return nil, err
 	}
+	c.Profile = c.Profile.WithMeeting(parent, "server")
 	pair, err := tls.X509KeyPair([]byte(c.Certificate), []byte(c.Key))
 	if err != nil {
 		return nil, errors.New("invalid gateway certificate")
@@ -100,8 +103,14 @@ func Listen(parent context.Context, c ServerConfig) (*Server, error) {
 			}
 		}
 	}
+	srv := &Server{cancel: cancel, engine: engine, metrics: stats}
+	for _, r := range c.Routes {
+		if r.ID == "bale" {
+			srv.meeting = c.listenBale(ctx, r, pair, address, stats)
+		}
+	}
 	ok = true
-	return &Server{cancel, engine, stats}, nil
+	return srv, nil
 }
 
 func accept(ctx context.Context, ln net.Listener, serve func(net.Conn)) {

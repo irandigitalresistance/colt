@@ -1,0 +1,3 @@
+<resources>
+    <string name="local_companion">Optional local SOCKS5 · Orbot must run in proxy mode outside COLT</string>
+</resources>

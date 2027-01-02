@@ -1,11 +1,15 @@
 package vpn
 
 import (
+	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/irandigitalresistance/colt/internal/multipath"
+	"github.com/livekit/protocol/auth"
 )
 
 func TestMultiEnrollment(t *testing.T) {
@@ -67,6 +71,53 @@ func TestRejectInvalidMultiState(t *testing.T) {
 	} {
 		if InitMulti(t.TempDir(), in[0], "127.0.0.1", in[1], in[2]) == nil {
 			t.Fatal(in)
+		}
+	}
+}
+
+func TestPairMeeting(t *testing.T) {
+	root := t.TempDir()
+	if err := InitMulti(root, "127.0.0.1:48900", "192.0.2.53", "bale", ""); err != nil {
+		t.Fatal(err)
+	}
+	profile := filepath.Join(root, "profile.colt")
+	if err := ChangeMulti(root, "trial", profile, false); err != nil {
+		t.Fatal(err)
+	}
+	initial, _ := os.ReadFile(profile)
+	source := filepath.Join(root, "server.colt")
+	if err := PairMeeting(root, "trial", profile); err == nil {
+		t.Fatal("accepted a VPN profile as a meeting grant")
+	}
+	token, err := auth.NewAccessToken("devkey", "secret").SetIdentity("server").SetValidFor(time.Hour).SetVideoGrant(&auth.VideoGrant{RoomJoin: true, Room: "local"}).ToJWT()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, _ := json.Marshal(map[string]any{"kind": "colt-bale", "version": 1, "label": "trial", "role": "server", "url": "ws://127.0.0.1:7880", "peer": "client", "token": token})
+	if err = os.WriteFile(source, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	dest := filepath.Join(root, "bale", "trial.colt")
+	for _, action := range []string{"forget", "revoke"} {
+		if err := PairMeeting(root, "trial", source); err != nil {
+			t.Fatal(err)
+		}
+		saved, _ := os.ReadFile(dest)
+		current, _ := os.ReadFile(profile)
+		state, _ := os.ReadFile(filepath.Join(root, "multi.json"))
+		if !bytes.Equal(saved, data) || !bytes.Equal(current, initial) || bytes.Contains(state, []byte(token)) {
+			t.Fatal("incorrect grant storage")
+		}
+		if action == "forget" {
+			err = PairMeeting(root, "trial", "")
+		} else {
+			err = ChangeMulti(root, "trial", "", true)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = os.Stat(dest); !os.IsNotExist(err) {
+			t.Fatal("stale authorization")
 		}
 	}
 }

@@ -9,10 +9,12 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/irandigitalresistance/colt/internal/meettest"
 	"github.com/irandigitalresistance/colt/internal/multipath"
 )
 
@@ -42,10 +44,11 @@ func TestNetworkAllowlist(t *testing.T) {
 }
 func TestBoundedArchive(t *testing.T) {
 	dir := t.TempDir()
-	r := run{start: time.Now(), id: strings.Repeat("a", 32), duration: 10 * time.Minute, methods: multipath.IDs()}
-	for _, m := range multipath.Methods() {
+	r := run{start: time.Now(), id: strings.Repeat("a", 32), duration: 10 * time.Minute}
+	for _, m := range multipath.PathMethods() {
+		r.methods = append(r.methods, m.ID)
 		for _, n := range []string{"tcp", "udp"} {
-			if n == "udp" && !m.UDP || n == "tcp" && m.ID == "connect-udp" {
+			if n == "udp" && !m.UDP || n == "tcp" && strings.HasSuffix(m.ID, "connect-udp") {
 				continue
 			}
 			for i := 1; i <= 61; i++ {
@@ -86,12 +89,16 @@ func TestPackage(t *testing.T) {
 		duration = 5 * time.Minute
 		dir = output
 		ids = multipath.IDs()
+		if !meettest.Enabled() {
+			ids = slices.DeleteFunc(ids, func(id string) bool { return id == "bale" })
+		}
 	}
 	p, cfg, err := multipath.Issue("private-fixture", addr, addr, 50635, ids, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	server, err := multipath.Listen(t.Context(), cfg)
+	cc, sc := meettest.Pair(t, "private-fixture")
+	server, err := multipath.Listen(sc, cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,7 +107,7 @@ func TestPackage(t *testing.T) {
 	opt := Options{Network: func() string {
 		return `{"transport":"cellular","operator":"mci","plmn":"43211","radio":"4G","system":{"power_save":false,"doze":false,"interactive":true,"exempt":false},"ssid":"secretvalue"}`
 	}}
-	path, err := generate(t.Context(), raw, dir, opt, duration)
+	path, err := generate(cc, raw, dir, opt, duration)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,5 +157,53 @@ func TestPackage(t *testing.T) {
 	partial, e := generate(ctx, raw, t.TempDir(), opt, time.Minute)
 	if e != nil || partial == "" {
 		t.Fatal(e)
+	}
+}
+
+func TestMissingGrantIsSkipped(t *testing.T) {
+	r := run{start: time.Now(), id: strings.Repeat("a", 32), duration: 5 * time.Minute, methods: []string{"bale"}}
+	for _, network := range []string{"tcp", "udp"} {
+		r.samples = append(r.samples, multipath.Sample{Method: "bale", Protocol: network, Mode: "unknown", Result: "meeting-required", Stage: "open", Session: 1, Seq: 1})
+	}
+	files, err := r.build(1000, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var summary struct{ Failed, Skipped int }
+	if json.Unmarshal(files["summary.json"], &summary) != nil || summary.Failed != 0 || summary.Skipped != 2 || !bytes.Contains(files["summary.txt"], []byte("meeting-required")) {
+		t.Fatal("missing grant counted as a failure")
+	}
+}
+
+func TestLegacyProjectionKeepsExtendedTimeline(t *testing.T) {
+	r := run{start: time.Now(), id: strings.Repeat("a", 32), duration: 5 * time.Minute}
+	for _, id := range []string{"https-connect", "ech-https-connect", "socks-https-connect"} {
+		r.methods = append(r.methods, id)
+		r.samples = append(r.samples, multipath.Sample{Method: id, Protocol: "tcp", Offset: 4, Seq: 1, Session: 1, Mode: "stream", Result: "ok", MS: 5, Sent: 512, Received: 512})
+	}
+	files, err := r.build(1000, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var legacy struct {
+		Truncated bool
+		Events    []struct{ Method string }
+	}
+	if err = json.Unmarshal(files["simulator-feedback.json"], &legacy); err != nil || !legacy.Truncated {
+		t.Fatalf("expected marked partial projection, got %v", err)
+	}
+	var ids []string
+	for _, event := range legacy.Events {
+		if event.Method != "" {
+			ids = append(ids, event.Method)
+		}
+	}
+	if !slices.Equal(ids, []string{"https-connect"}) {
+		t.Fatalf("unexpected legacy methods %v", ids)
+	}
+	for _, id := range r.methods {
+		if !bytes.Contains(files["timeline.jsonl"], []byte(id)) || !bytes.Contains(files["methods.json"], []byte(id)) {
+			t.Fatalf("missing %s from full report", id)
+		}
 	}
 }

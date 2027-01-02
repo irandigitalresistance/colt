@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
 
+    <queries>
+        <package android:name="org.torproject.android" />
+    </queries>
     <application
         android:name=".ColtApplication"
         android:allowBackup="false"
@@ -14,6 +17,8 @@
         android:supportsRtl="true"
         android:theme="@style/ColtTheme"
         android:usesCleartextTraffic="false">
+        <provider android:name=".ProfileProvider" android:authorities="${applicationId}.profiles"
+            android:exported="false" />
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.diagnostics" android:grantUriPermissions="true"
             android:exported="false">

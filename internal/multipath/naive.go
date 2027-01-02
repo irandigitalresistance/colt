@@ -38,7 +38,7 @@ func (m *httpTunnel) dialNaive(ctx context.Context, tc *tls.Config, dest M.Socks
 	var transport http.RoundTripper
 	var closeTransport func()
 	proto := 2
-	if m.Tag() == "naive-h3" {
+	if baseID(m.Tag()) == "naive-h3" {
 		proto = 3
 		tr := &http3.Transport{TLSClientConfig: tc, Dial: m.dialQUIC, DisableCompression: true}
 		transport = tr

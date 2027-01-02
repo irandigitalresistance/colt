@@ -142,7 +142,7 @@ func window() error {
 				Layout: declarative.HBox{MarginsZero: true, Spacing: 10},
 				Children: []declarative.Widget{
 					declarative.PushButton{AssignTo: &pickerButton, Text: "Import profile…", OnClicked: func() {
-						dialog := walk.FileDialog{Title: "Import a COLT profile", Filter: "COLT profiles (*.colt)|*.colt"}
+						dialog := walk.FileDialog{Title: "Import a COLT profile or private BALE grant (reimport profile to unpair)", Filter: "COLT profiles (*.colt)|*.colt"}
 						ok, err := dialog.ShowOpen(mainWindow)
 						if err != nil {
 							feedback.SetText("The file picker could not open.")

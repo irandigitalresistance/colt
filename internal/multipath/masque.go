@@ -4,7 +4,9 @@ import (
 	"context"
 	"crypto/subtle"
 	"crypto/tls"
+	"encoding/pem"
 	"errors"
+	boxtls "github.com/sagernet/sing-box/common/tls"
 	"net"
 	"net/http"
 	"net/netip"
@@ -32,6 +34,8 @@ var (
 )
 
 type httpTunnelOptions struct {
+	ECH    string     `json:"ech_config,omitempty"`
+	Detour string     `json:"detour,omitempty"`
 	User   string     `json:"user,omitempty"`
 	Server netip.Addr `json:"server"`
 	Port   uint16     `json:"server_port"`
@@ -47,7 +51,7 @@ type httpTunnel struct {
 }
 
 func newHTTPTunnel(ctx context.Context, _ adapter.Router, l log.ContextLogger, tag string, opt httpTunnelOptions) (adapter.Outbound, error) {
-	d, err := dialer.New(ctx, option.DialerOptions{}, false)
+	d, err := dialer.New(ctx, option.DialerOptions{Detour: opt.Detour}, false)
 	if err != nil {
 		return nil, err
 	}
@@ -81,6 +85,14 @@ func (m *httpTunnel) DialContext(ctx context.Context, n string, dest M.Socksaddr
 		return nil, errors.New("IPv4 destination required")
 	}
 	tc := (Profile{Certificate: m.options.Cert}).Trust()
+	if m.options.ECH != "" {
+		block, _ := pem.Decode([]byte(m.options.ECH))
+		if block == nil {
+			return nil, ErrProfile
+		}
+		tc.MinVersion = tls.VersionTLS13
+		tc.EncryptedClientHelloConfigList = block.Bytes
+	}
 	if m.Type() == "naive" {
 		if n != "tcp" {
 			return nil, errors.New("Naïve CONNECT requires a stream")
@@ -89,7 +101,7 @@ func (m *httpTunnel) DialContext(ctx context.Context, n string, dest M.Socksaddr
 	}
 	tc.NextProtos = []string{http3.NextProtoH3}
 	auth := "Bearer " + m.options.Secret
-	if m.Tag() == "connect-udp" {
+	if baseID(m.Tag()) == "connect-udp" {
 		if n != "udp" {
 			return nil, errors.New("CONNECT-UDP requires a datagram")
 		}
@@ -201,7 +213,20 @@ func (s ServerConfig) listenMasque(ctx context.Context, r Route, pair tls.Certif
 		stats.record(r.ID, true, dest == probe)
 		_ = (&masque.Proxy{}).Proxy(req.Context(), w, target)
 	})
-	h := &http3.Server{TLSConfig: &tls.Config{Certificates: []tls.Certificate{pair}, MinVersion: tls.VersionTLS13}, EnableDatagrams: true,
+	tc := &tls.Config{Certificates: []tls.Certificate{pair}, MinVersion: tls.VersionTLS13}
+	if s.ECHKey != "" {
+		block, _ := pem.Decode([]byte(s.ECHKey))
+		if block == nil {
+			pc.Close()
+			return ErrProfile
+		}
+		tc.EncryptedClientHelloKeys, err = boxtls.UnmarshalECHKeys(block.Bytes)
+		if err != nil {
+			pc.Close()
+			return ErrProfile
+		}
+	}
+	h := &http3.Server{TLSConfig: tc, EnableDatagrams: true,
 		QUICConfig: &quic.Config{EnableDatagrams: true, HandshakeIdleTimeout: 5 * time.Second, MaxIdleTimeout: 60 * time.Second},
 		Handler:    handler, MaxHeaderBytes: 8192}
 	context.AfterFunc(ctx, func() { pc.Close(); h.Close() })
